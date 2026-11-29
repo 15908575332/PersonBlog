@@ -19,7 +19,7 @@ AOS.init({
 
 // 创建 Pinia 实例
 const pinia = createPinia();
-//懒加载
+//懒加载(全局)
 import LazyImage from "@/components/base/LazyImage.vue";
 //图片预览
 import vPreviewImage from "v-preview-image";
@@ -63,7 +63,7 @@ const app = createApp(App)
   .use(hljsVuePlugin)
   .use(vPreviewImage);
 
-app.component('LazyImage', LazyImage);
+app.component("LazyImage", LazyImage);
 
 // 滚动隐藏导航栏 - 全局注入
 const isNavHidden = ref(false);

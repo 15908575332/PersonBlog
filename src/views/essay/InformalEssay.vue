@@ -1143,10 +1143,7 @@ $contentWidth: 65rem; // 内容宽度
                   transform: translateY(-3px);
                 }
 
-                // 亮色主题：照搬 B 项目 [data-theme="light"] 的阴影 / 反射 / 光斑覆盖值
-                // 暗色不做呼吸光晕，故 breathing 动画只在亮色下挂载
                 [data-theme='light'] & {
-                  //animation: specific-edge-glow-light 5s ease-in-out infinite;
 
                   &::before {
                     background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 50%);
@@ -1157,24 +1154,6 @@ $contentWidth: 65rem; // 内容宽度
                     opacity: 0.14;
                   }
                 }
-
-                // @keyframes specific-edge-glow-light {
-
-                //   0%,
-                //   100% {
-                //     box-shadow:
-                //       0 8px 32px rgba(0, 0, 0, 0.1),
-                //       inset 0 1px 0 rgba(255, 255, 255, 0.9),
-                //       0 0 0 0 rgba(94, 231, 223, 0);
-                //   }
-
-                //   50% {
-                //     box-shadow:
-                //       0 8px 32px rgba(0, 0, 0, 0.1),
-                //       inset 0 1px 0 rgba(255, 255, 255, 0.9),
-                //       0 0 30px 6px rgba(94, 231, 223, 0.35);
-                //   }
-                // }
 
                 @keyframes specific-liquid-morph {
                   0% {

@@ -178,8 +178,7 @@
                     <div class="card">
                         <div class="collectBtn btn" @click="shareLike">
                             <p>收藏</p>
-                            <img src="@/assets/icon/essay/icons8-favorite-48.png"
-                                alt="favorite" />
+                            <img src="@/assets/icon/essay/icons8-favorite-48.png" alt="favorite" />
                         </div>
                         <button class="likeBtn btn" @click="handleLikeClick(recordDetail.article_id)">
                             <p style="text-wrap: nowrap">点赞</p>
@@ -202,8 +201,7 @@
                         <div class="box-inner">
                             <textarea class="input" name="comment" maxlength="500" placeholder="写下点什么..."
                                 v-model="input__message"></textarea>
-                            <img class="input__illustration"
-                                src="@/assets/img/essay/undraw_welcome_cats_thqn.png"
+                            <img class="input__illustration" src="@/assets/img/essay/undraw_welcome_cats_thqn.png"
                                 alt="picture" />
                         </div>
                     </div>
@@ -418,8 +416,7 @@
                     <div class="modal__input__aera">
                         <textarea class="input" name="comment" maxlength="500" :placeholder="replyUser"
                             v-model="replyContent"></textarea>
-                        <img class="input__illustration"
-                            src="@/assets/img/essay/undraw_welcome_cats_thqn.png"
+                        <img class="input__illustration" src="@/assets/img/essay/undraw_welcome_cats_thqn.png"
                             alt="picture" />
                     </div>
                     <!--评论提交 -->
@@ -956,10 +953,12 @@ onMounted(async () => {
     font-size: 0.75rem;
     min-height: 100vh;
     width: 100%;
+    background-color: var(--bg-surface);
     background-image:
-        linear-gradient(90deg, rgba(var(--highlight-rgb), 0.1) 1px, var(--text-on-dark) 0),
-        linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1) 1px, var(--text-on-dark) 0);
+        linear-gradient(90deg, rgba(var(--highlight-rgb), 0.1) 1px, transparent 0),
+        linear-gradient(180deg, rgba(var(--primary-color-rgb), 0.1) 1px, transparent 0);
     background-size: 2rem 2rem;
+    transition: background-color 0.3s ease;
 
     // 背景设置
     .background__img {
@@ -1091,11 +1090,13 @@ onMounted(async () => {
         //标签
         .module__tag {
             padding: 0.5rem;
-            background-color: var(--deco-light);
-            color: var(--text-sec-color);
+            @include background(bg-card-glass);
+            @include text-color(text-sec-color);
             font-size: 0.9rem;
-            border-left: 2px solid var(--color-accent);
+            border-left: 2px solid var(--primary-color);
             margin: 1rem 0;
+            @include boxshadow(shadow-card);
+
         }
 
         //主内容区域
@@ -1172,11 +1173,13 @@ onMounted(async () => {
         }
 
         .abstract {
-            background-color: var(--deco-light);
-            border-left: 2px solid var(--color-accent);
+            background-color: var(--bg-card-glass);
+            border-left: 2px solid var(--primary-color);
             padding: 0.5rem;
             line-height: 1.5rem;
             margin-top: 2rem;
+            @include text-color(text-color);
+            @include boxshadow(shadow-card);
 
             li>a {
                 color: var(--deco-primary);
@@ -1207,6 +1210,7 @@ onMounted(async () => {
                 position: relative;
                 padding: $layoutPosition;
                 border: $outLineWidth solid $outLineColor;
+                @include boxshadow(shadow-card);
 
                 &::after,
                 &::before {
@@ -1464,8 +1468,11 @@ onMounted(async () => {
         }
 
         .comment__module {
+            @include boxshadow(shadow-card);
+            padding: 0.5rem 0;
+
             .sum {
-                color: var(--text-sec-color);
+                @include text-color(text-color);
             }
 
             //评论记录
@@ -1539,12 +1546,13 @@ onMounted(async () => {
                     padding-left: 1.75rem;
 
                     .content {
-                        background-color: var(--deco-light);
+                        @include background(bg-card-glass);
                         padding: 0.7rem;
                         border-radius: 0.25rem;
                         letter-spacing: 1px;
                         line-height: 1.5;
                         word-break: break-all;
+                        @include text-color(text-color);
                     }
                 }
             }
@@ -1600,7 +1608,7 @@ onMounted(async () => {
                     padding-left: 1.75rem;
 
                     .content {
-                        background-color: var(--deco-light);
+                        background-color: var(--bg-card-glass);
                         padding: 0.7rem;
                         border-radius: 0.25rem;
                         letter-spacing: 1px;
@@ -1624,6 +1632,7 @@ onMounted(async () => {
 
             .paginate {
                 @include pagination-styles;
+                @include text-color(text-color);
             }
         }
 
@@ -1639,6 +1648,7 @@ onMounted(async () => {
         @include flexCenter(column, center);
         position: relative;
         margin: 2rem 0;
+        @include boxshadow(shadow-card);
 
         &::before {
             content: "";
@@ -1647,7 +1657,7 @@ onMounted(async () => {
             left: -2px;
             right: -2px;
             bottom: -2px;
-            background: linear-gradient(45deg, var(--deco-danger), var(--deco-light), var(--deco-light), var(--deco-light-2));
+            background: linear-gradient(45deg, var(--deco-danger), var(--deco-warning), var(--deco-primary), var(--deco-dark));
             animation: rotate 4s linear infinite;
         }
 
@@ -1670,7 +1680,7 @@ onMounted(async () => {
 
         .btn {
             display: inline-block;
-            background-color: var(--bg-surface);
+            // background-color: var(--bg-surface);
             width: 90px;
             height: 40px;
             line-height: 40px;
@@ -1679,9 +1689,10 @@ onMounted(async () => {
             position: relative;
             overflow: hidden;
             border-radius: 5px;
-            box-shadow: 0 5px 15px -5px rgba(var(--mask-rgb), 0.1);
+            box-shadow: 0 5px 10px -5px rgba(var(--mask-rgb), 0.8);
             opacity: 0.99;
             @include flexCenter(row, center);
+            @include text-color(text-color);
 
             &::before {
                 content: "";
@@ -1761,7 +1772,7 @@ onMounted(async () => {
             width: 100%;
             height: 60%;
             position: relative;
-            background-color: var(--deco-light);
+            background-color: var(--bg-card-glass);
             padding: 2rem 0;
         }
     }
@@ -1782,7 +1793,7 @@ onMounted(async () => {
         height: 100%;
 
         .modal {
-            background-color: white;
+            background-color: var(--bg-surface);
             padding: 1rem;
             padding-bottom: 0;
             border-radius: 8px;
@@ -1810,7 +1821,8 @@ onMounted(async () => {
                     z-index: 2;
 
                     &::placeholder {
-                        font-size: 0.7rem;
+                        font-size: 0.75rem;
+                        @include text-color(text-color);
                     }
 
                     &:focus {
@@ -2024,7 +2036,7 @@ onMounted(async () => {
         .modal {
             width: 27vw;
             min-height: 27rem;
-            background-color: var(--deco-light);
+            background-color: var(--bg-card-glass);
             padding: 1rem 2rem;
             border-radius: 8px;
             cursor: auto;
@@ -2140,8 +2152,8 @@ onMounted(async () => {
 
                 span {
                     display: inline-block;
-                    background-color: var(--deco-light-2);
-                    color: var(--text-on-dark);
+                    background-color: var(--bg-card-glass);
+                    color: var(--text-color);
                     border-radius: 1rem;
                     font-size: 0.8rem;
                     padding: 0.3rem 0.7rem;
@@ -2209,7 +2221,7 @@ onMounted(async () => {
         background: var(--bg-surface);
         border-radius: 8px;
         padding: 15px;
-        border-left: 4px solid var(--primary-color);
+        // border-left: 4px solid var(--primary-hover);
         box-shadow: 0 2px 8px rgba(var(--mask-rgb), 0.04);
         transition:
             transform 0.3s,
@@ -2263,7 +2275,7 @@ onMounted(async () => {
         flex: 1;
         margin-left: 10px;
         height: 1px;
-        background: linear-gradient(90deg, var(--deco-light), transparent);
+        background: linear-gradient(90deg, var(--border-default), transparent);
     }
 
     .item-content p {

@@ -117,7 +117,7 @@ const getSpecialColumn = async () => {
 };
 //跳转详情页
 import CryptoJS from 'crypto-js';
-import LazyImage from '@/components/base/LazyImage.vue';
+// import LazyImage from '@/components/base/LazyImage.vue';
 const gotoClomunDetail = (tag, category_id) => {
     getCategoryArticles(category_id); // 获取分类下的所有文章
     router.push({

@@ -49,7 +49,7 @@ const props = withDefaults(
   }>(),
   {
     alt: '',
-    placeholderColor: 'var(--bg-surface-alt)',
+    placeholderColor: 'var(--deco-light)', // 跨主题固定浅色，暗色主题下不变深
     spinnerSize: '46px',
     loadTimeout: Number(import.meta.env.VITE_LAZY_IMAGE_LOAD_TIMEOUT) || 15000,
   },
@@ -210,19 +210,23 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(var(--mask-rgb), 0.25);
+  color: rgba(var(--mask-rgb), 0.25); // 固定深灰前景，白底可见
+  background-color: var(--deco-light); // 跨主题固定浅色底
   z-index: 1;
   @include flexCenter(column, center);
   font-size: clamp(12px, 8cqw, 22px);
   gap: 0.5rem;
+  // transition:
+  //   background-color 0.3s ease,
+  //   color 0.3s ease;
   /* 漫画网点纸风格背景 */
   background-image: radial-gradient(circle, rgba(var(--mask-rgb), 0.06) 1px, transparent 1px);
   background-size: 12px 12px;
-
+  z-index: 0;
   h2 {
     font-size: 0.9em;
     margin: 0;
-    @include text-color('text-sec-color');
+    color: rgba(var(--mask-rgb), 0.55); // 白底上可读，不随主题变浅
   }
 }
 

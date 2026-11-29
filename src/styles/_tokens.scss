@@ -126,8 +126,6 @@
     --text-placeholder: var(--text-muted);
     --text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.6);
 
-    // 主题色：与浅色同值（参考站深色不覆盖主色），已在默认层声明
-
     // 阴影
     --shadow-card-outline: 0 4px 20px rgba(var(--mask-rgb), 0.55), 0 0 0 1px rgba(var(--highlight-rgb), 0.08);
     --shadow-card: 1px 1px 1px rgba(var(--mask-rgb), 0.6);

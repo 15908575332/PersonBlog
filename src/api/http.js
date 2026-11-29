@@ -75,9 +75,24 @@ const PUBLIC_PATHS = [
 ];
 const isPublicRequest = (url = '') => PUBLIC_PATHS.some((path) => url.includes(path));
 
+// 后端明确表示“登录态失效”的标记（见 server/middlewares/authenticateToken.js）
+// 只有命中这些标记才清理登录态，避免业务接口把 401 用作普通提示时误踢用户
+const AUTH_FAILURE_ERRORS = [
+    'MISSING_AUTH_HEADER',
+    'TOKEN_REVOKED',
+    'TokenExpiredError',
+    'JsonWebTokenError',
+    'NotBeforeError'
+];
+const isAuthFailure = (error) => {
+    const flag = error.response?.data?.error;
+    return typeof flag === 'string' && AUTH_FAILURE_ERRORS.includes(flag);
+};
+
 // 鉴权失效统一处理：仅对需要登录态的接口生效
 const handleUnauthorized = (error) => {
     if (isPublicRequest(error.config?.url)) return;
+    if (!isAuthFailure(error)) return;
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     localStorage.removeItem('iat');

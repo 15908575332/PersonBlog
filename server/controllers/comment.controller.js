@@ -12,8 +12,19 @@ export const getBlogMessageList = async (req, res) => {
 
         const result = await getCommentList({ page, pageSize, articleId: article_id });
 
+        // 空评论是正常业务态，不可用 401：前端会把 401 统一当作鉴权失败并清除登录态
         if (result.empty) {
-            return res.status(401).json({ code: 401, msg: '该文章暂无评论' });
+            return res.json({
+                code: 200,
+                data: {
+                    list: [],
+                    pagination: {
+                        total: 0,
+                        page: parseInt(page),
+                        pageSize: parseInt(pageSize)
+                    }
+                }
+            });
         }
 
         res.json({
