@@ -31,6 +31,8 @@
     --primary-color: rgb(var(--primary-color-rgb));
     --primary-sub: rgb(var(--primary-sub-rgb));
     --color-accent: rgb(var(--color-accent-rgb));
+    // 页面级不透明底色（供自绘背景页使用，如 essay 页），数值在主题块登记
+    --page-bg: rgb(var(--page-bg-rgb));
 
     // 表单输入框排版：登录 / 注册 / 重置密码共用，由 _layout.scss 的 .form-field-input 消费
     --field-font-size: 0.8rem;
@@ -92,6 +94,7 @@
 
     // 表面 / 描边 / 补充层
     --bg-surface: #ffffff;
+    --page-bg-rgb: 232, 240, 250;
     --bg-surface-alt: #f6f8fa;
     --border-strong: #cccccc;
     --border-solid: #dfe2e5;
@@ -145,6 +148,7 @@
 
     // 表面 / 描边 / 补充层
     --bg-surface: #2f2f2fd1;
+    --page-bg-rgb: 11, 14, 26;
     --bg-surface-alt: #222323;
     --border-strong: #8f8f8f;
     --border-solid: #cbc3c372;

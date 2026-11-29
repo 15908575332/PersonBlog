@@ -1018,10 +1018,111 @@ onMounted(() => {
           overflow: hidden;
           cursor: pointer;
           position: relative;
-          border: 1px solid var(--border-subtle);
+          // 外观统一：照搬 B 项目 .glass.glass--liquid.footer__cta 的液态玻璃
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          backdrop-filter: blur(60px);
+          -webkit-backdrop-filter: blur(60px);
+          // 暗色主题：只保留静态玻璃阴影，不做 edge-glow 呼吸光晕
+          box-shadow:
+            0 8px 32px rgba(0, 0, 0, 0.28),
+            inset 0 1px 0 rgba(255, 255, 255, 0.3);
           transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
             box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
             border-color 0.18s ease;
+
+          // .glass::before 顶部反射（压在内容之下）
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 50%);
+            pointer-events: none;
+            border-radius: inherit;
+            z-index: -1;
+          }
+
+          // .footer__cta-orb 青紫光斑（伪元素实现，不新增 DOM）
+          &::after {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, #5ee7df, #b490f5);
+            opacity: 0.2;
+            filter: blur(40px);
+            pointer-events: none;
+            z-index: -1;
+            animation:
+              specific-liquid-morph 6s ease-in-out infinite,
+              specific-float 5s ease-in-out infinite;
+          }
+
+          // 亮色主题：照搬 B 项目 [data-theme="light"] 覆盖；呼吸光晕仅在亮色挂载
+          [data-theme='light'] & {
+            animation: specific-edge-glow-light 5s ease-in-out infinite;
+
+            &::before {
+              background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 50%);
+            }
+
+            &::after {
+              background: radial-gradient(circle, #0891b2, #6d28d9);
+              opacity: 0.14;
+            }
+          }
+
+          @keyframes specific-edge-glow-light {
+            0%,
+            100% {
+              box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                0 0 0 0 rgba(94, 231, 223, 0);
+            }
+
+            50% {
+              box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                0 0 30px 6px rgba(94, 231, 223, 0.35);
+            }
+          }
+
+          @keyframes specific-liquid-morph {
+            0% {
+              border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            }
+
+            25% {
+              border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+            }
+
+            50% {
+              border-radius: 50% 60% 30% 60% / 40% 40% 70% 60%;
+            }
+
+            75% {
+              border-radius: 60% 40% 60% 30% / 60% 70% 40% 50%;
+            }
+
+            100% {
+              border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            }
+          }
+
+          @keyframes specific-float {
+            0%,
+            100% {
+              transform: translateY(0);
+            }
+
+            50% {
+              transform: translateY(-12px);
+            }
+          }
 
           &:hover {
             transform: translateY(-3px);
@@ -1244,12 +1345,15 @@ onMounted(() => {
           grid-column: span 2;
           height: 17rem;
 
-          // 推荐角标
+          // 推荐角标（复用基类 ::after 光斑伪元素，需清掉光斑的尺寸/模糊/动画）
           &::after {
             content: '推荐';
             position: absolute;
             top: 0.6rem;
             left: 0.6rem;
+            right: auto;
+            width: auto;
+            height: auto;
             z-index: 0;
             padding: 0.18rem 0.6rem;
             font-size: 0.68rem;
@@ -1259,6 +1363,9 @@ onMounted(() => {
             border-radius: 0.3rem;
             box-shadow: 0 2px 8px rgba(var(--color-accent-rgb), 0.35);
             background: var(--primary-sub);
+            opacity: 1;
+            filter: none;
+            animation: none;
             pointer-events: none;
           }
 

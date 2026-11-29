@@ -66,13 +66,17 @@
                 <p v-else>暂无更多内容</p>
               </div>
               <div class="footer__tags">
-                <p :style="`--btn-color: ${randomAssistanceColor()}`">
-                  <img src="@/assets/icon/record/recordList/blog.svg" alt="blog" />
-                  <span>{{ module.master_tag }}</span>
+                <p class="footer__tag footer__tag--aqua">
+                  <span class="footer__tag-icon">
+                    <img src="@/assets/icon/record/recordList/blog.svg" alt="blog" />
+                  </span>
+                  <span class="footer__tag-label">{{ module.master_tag }}</span>
                 </p>
-                <p :style="`--btn-color: ${randomAssistanceColor()}`">
-                  <img src="@/assets/icon/record/recordList/arrange.svg" alt="arrange" />
-                  <span>{{ module.sub_tag }}</span>
+                <p class="footer__tag footer__tag--violet">
+                  <span class="footer__tag-icon">
+                    <img src="@/assets/icon/record/recordList/arrange.svg" alt="arrange" />
+                  </span>
+                  <span class="footer__tag-label">{{ module.sub_tag }}</span>
                 </p>
               </div>
             </div>
@@ -188,7 +192,7 @@ const getLayoutClass = (index) => {
   return index % 2 === 0 ? "image-left" : "image-right";
 };
 // 导航按钮按序渲染颜色
-import { randomAssistanceColor, assistanceColorByIndex } from '@/styles/palette';
+import { assistanceColorByIndex } from '@/styles/palette';
 
 
 //背景加载
@@ -503,18 +507,136 @@ onMounted(() => {
           }
         }
 
-        // 底部标签
+        // 底部标签：照搬 B 项目 Chips「Colour variants」（glass + glass-chip 变体字面量）
         .footer__tags {
           @include flexCenter(row, flex-start);
+          flex-wrap: wrap;
+          gap: 0.5rem;
 
-          p {
-            background-color: var(--btn-color);
-            color: var(--text-on-dark);
-            display: flex;
-            justify-content: center;
-            padding: 0.25rem 0.5rem;
-            border-radius: 0.15rem;
-            margin-right: 0.5rem;
+          .footer__tag {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.1rem 0.6rem 0.1rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            user-select: none;
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow:
+              0 8px 32px rgba(0, 0, 0, 0.28),
+              inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            // B 第一个 chip 的入场动画（chip-enter：缩放淡入）
+            // fill 用 backwards 而非 both，避免动画结束后锁死 transform 导致 hover 上浮失效
+            animation: chip-enter 360ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+            transition:
+              background 180ms,
+              border-color 180ms,
+              box-shadow 180ms,
+              transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+            // .glass::before 顶部反射
+            &::before {
+              content: '';
+              position: absolute;
+              inset: 0;
+              background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 50%);
+              pointer-events: none;
+              border-radius: inherit;
+              z-index: 1;
+            }
+
+            .footer__tag-icon {
+              position: relative;
+              z-index: 2;
+              width: 22px;
+              height: 22px;
+              border-radius: 50%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+              background: rgba(255, 255, 255, 0.15);
+              border: 1px solid rgba(255, 255, 255, 0.2);
+              overflow: hidden;
+
+              img {
+                width: 70%;
+                height: 70%;
+                object-fit: contain;
+                margin: 0;
+              }
+            }
+
+            .footer__tag-label {
+              position: relative;
+              z-index: 2;
+              font-size: 0.7rem;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+          }
+
+          // 变体一：aqua
+          .footer__tag--aqua {
+            background: rgba(94, 231, 223, 0.14);
+            border: 1px solid rgba(94, 231, 223, 0.3);
+            color: #5ee7df;
+          }
+
+          // 变体二：violet
+          .footer__tag--violet {
+            background: rgba(180, 144, 245, 0.14);
+            border: 1px solid rgba(180, 144, 245, 0.3);
+            color: #b490f5;
+          }
+
+          [data-theme='light'] & {
+            .footer__tag {
+              color: #0f172a;
+              box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+              &::before {
+                background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 50%);
+              }
+
+              .footer__tag-icon {
+                background: rgba(15, 23, 42, 0.08);
+                border-color: rgba(15, 23, 42, 0.14);
+              }
+            }
+
+            .footer__tag--aqua {
+              background: rgba(8, 145, 178, 0.1);
+              border-color: rgba(8, 145, 178, 0.3);
+              color: #0891b2;
+            }
+
+            .footer__tag--violet {
+              background: rgba(109, 40, 217, 0.1);
+              border-color: rgba(109, 40, 217, 0.28);
+              color: #6d28d9;
+            }
+          }
+
+          @keyframes chip-enter {
+            0% {
+              opacity: 0;
+              transform: scale(0.72) translateY(4px);
+            }
+
+            100% {
+              opacity: 1;
+              transform: scale(1) translateY(0);
+            }
           }
         }
       }

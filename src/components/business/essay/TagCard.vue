@@ -12,9 +12,9 @@
 
     <div class="tag-card__cloud">
       <span v-for="(tag, index) in tags" :key="tag.id || tag.name" class="tag-card__pill"
-        :class="{ 'tag-card__pill--active': activeId === (tag.id || tag.name) }" :style="pillStyle(index)"
+        :class="[`tag-card__pill--${badgeVariant(index)}`, { 'tag-card__pill--active': activeId === (tag.id || tag.name) }]"
         @click="$emit('select', tag)">
-        <span class="tag-card__pill-hash">#</span>
+        <span class="tag-card__pill-dot"></span>
         {{ tag.name }}
       </span>
     </div>
@@ -27,7 +27,8 @@
 </template>
 
 <script setup>
-import { tagPillColors } from '@/styles/palette'
+// 徽章配色：照搬 B 项目 Badges & Tags 第一行的 6 种 glass-badge 变体
+const BADGE_VARIANTS = ['aqua', 'violet', 'rose', 'amber', 'lime', 'error']
 
 const props = defineProps({
   tags: {
@@ -42,8 +43,9 @@ const props = defineProps({
 
 defineEmits(['select'])
 
-function pillStyle(index) {
-  return tagPillColors(index)
+// 标签数超过变体数时，循环复用前面的配色
+function badgeVariant(index) {
+  return BADGE_VARIANTS[index % BADGE_VARIANTS.length]
 }
 </script>
 
@@ -87,27 +89,27 @@ function pillStyle(index) {
 }
 
 .tag-card__pill {
-  --pill-bg: var(--text-muted);
-  --pill-fg: var(--text-on-light);
-
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.75rem;
-  border-radius: 0.7rem;
-  font-size: 0.8rem;
-  font-weight: 550;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   line-height: 1.4;
-  color: var(--pill-fg);
-  background: var(--pill-bg);
   cursor: pointer;
   user-select: none;
   transition:
     transform 0.15s ease,
-    filter 0.15s ease;
+    filter 0.15s ease,
+    box-shadow 0.15s ease;
 
+  // 所有配色变体统一：hover 仅向上偏移 2px，不改背景/滤镜，避免文字与底色对比降低
   &:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.08);
+    transform: translateY(-2px);
   }
 
   &:active {
@@ -117,7 +119,7 @@ function pillStyle(index) {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--pill-fg);
+    outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 
@@ -125,12 +127,66 @@ function pillStyle(index) {
     filter: brightness(0.88) saturate(1.15);
     font-weight: 700;
   }
+
+  &--aqua {
+    background: rgba(94, 231, 223, 0.2);
+    border-color: rgba(94, 231, 223, 0.4);
+    color: #5ee7df;
+  }
+
+  &--violet {
+    background: rgba(180, 144, 245, 0.2);
+    border-color: rgba(180, 144, 245, 0.4);
+    color: #b490f5;
+  }
+
+  &--rose {
+    background: rgba(247, 168, 196, 0.2);
+    border-color: rgba(247, 168, 196, 0.4);
+    color: #f7a8c4;
+  }
+
+  &--amber {
+    background: rgba(255, 210, 127, 0.2);
+    border-color: rgba(255, 210, 127, 0.4);
+    color: #ffd27f;
+  }
+
+  &--lime {
+    background: rgba(168, 240, 138, 0.2);
+    border-color: rgba(168, 240, 138, 0.4);
+    color: #a8f08a;
+  }
+
+  &--error {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #f87171;
+  }
 }
 
-.tag-card__pill-hash {
-  opacity: 0.45;
-  margin-right: 0.15rem;
-  font-weight: 400;
+// 呼吸点：照搬 B 项目 .glass-badge__dot（6px 圆点 + pulse-badge 脉动）
+.tag-card__pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  animation: pulse-badge 2s ease infinite;
+}
+
+@keyframes pulse-badge {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.7);
+  }
 }
 
 .tag-card__empty {
@@ -146,6 +202,36 @@ function pillStyle(index) {
   p:last-child {
     font-size: 0.7rem;
     opacity: 0.7;
+  }
+}
+
+// 浅色主题：页面底为 #e8f0fa，霓虹变体色作为文字对比不足（aqua 仅 1.23:1），
+// 仅下沉文字色到可读水平，底色/边框仍保留 20% 同色透明，形态不变
+[data-theme="light"] {
+  .tag-card__pill {
+    &--aqua {
+      color: #0e7490;
+    }
+
+    &--violet {
+      color: #6d3fc4;
+    }
+
+    &--rose {
+      color: #be185d;
+    }
+
+    &--amber {
+      color: #a16207;
+    }
+
+    &--lime {
+      color: #4d7c0f;
+    }
+
+    &--error {
+      color: #dc2626;
+    }
   }
 }
 </style>

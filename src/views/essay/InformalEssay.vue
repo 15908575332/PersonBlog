@@ -5,27 +5,34 @@
       <Navigation></Navigation>
     </div>
 
-    <!-- 背景图 -->
-    <div class="backPhoto"></div>
-    <!-- 遮罩 -->
-    <div class="mask"></div>
-    <div class="text">
-      <h1 class="text-effect">直挂云帆济沧海</h1>
-    </div>
-    <div class="container">
-      <!-- 波浪动画 -->
-      <div class="waveAnimation">
-        <div class="waveWrapperInner bgTop">
-          <div class="wave waveTop"></div>
+    <!-- 头部：液态玻璃 Hero（结构照 B 项目 header 模块，配色/字体取本站） -->
+    <header class="hero">
+      <span class="hero__kicker">Personal Blog · 记录 · 分享</span>
+      <h1 class="hero__title">直挂云帆济沧海</h1>
+      <p class="hero__sub">
+        桃李春风一杯酒，江湖夜雨十年灯。这里存放我的学习笔记、技术思考与生活碎片，愿每一次记录都有回响。
+      </p>
+      <div class="hero__cta">
+        <a class="hero__btn hero__btn--primary" href="#infoContent">浏览文章 →</a>
+        <a class="hero__btn hero__btn--ghost" href="#aboutSite">关于本站</a>
+      </div>
+      <div class="hero__stats">
+        <div class="hero__stat">
+          <div class="hero__stat-num">93</div>
+          <div class="hero__stat-desc">文章</div>
         </div>
-        <div class="waveWrapperInner bgMiddle">
-          <div class="wave waveMiddle"></div>
+        <div class="hero__stat">
+          <div class="hero__stat-num">6</div>
+          <div class="hero__stat-desc">分类</div>
         </div>
-        <div class="waveWrapperInner bgBottom">
-          <div class="wave waveBottom"></div>
+        <div class="hero__stat">
+          <div class="hero__stat-num">127038</div>
+          <div class="hero__stat-desc">访问量</div>
         </div>
       </div>
-      <div class="content">
+    </header>
+    <div class="container">
+      <div class="content" id="infoContent">
         <div class="content__box">
           <div class="left">
             <div class="personCard box__shadow">
@@ -78,7 +85,6 @@
               <div class="recommend__content">
                 <div class="recommend__content__box">
                   <img src="@/assets/img/essay/infomalEssayPicture.jpg" alt="" />
-                  <div class="recommend__content__text"></div>
                 </div>
               </div>
               <h2>【紫韵数据】我的奋斗</h2>
@@ -151,13 +157,17 @@
                         </li>
                       </ul>
                       <div class="footer__tags">
-                        <p :style="`--btn-color: ${randomAssistanceColor()}`">
-                          <img src="@/assets/icon/record/recordList/blog.svg" alt="blog" />
-                          <span>{{ item.master_tag }}</span>
+                        <p class="footer__tag footer__tag--aqua">
+                          <span class="footer__tag-icon">
+                            <img src="@/assets/icon/record/recordList/blog.svg" alt="blog" />
+                          </span>
+                          <span class="footer__tag-label">{{ item.master_tag }}</span>
                         </p>
-                        <p :style="`--btn-color: ${randomAssistanceColor()}`">
-                          <img src="@/assets/icon/record/recordList/arrange.svg" alt="arrange" />
-                          <span>{{ item.sub_tag }}</span>
+                        <p class="footer__tag footer__tag--violet">
+                          <span class="footer__tag-icon">
+                            <img src="@/assets/icon/record/recordList/arrange.svg" alt="arrange" />
+                          </span>
+                          <span class="footer__tag-label">{{ item.sub_tag }}</span>
                         </p>
                       </div>
                     </div>
@@ -168,7 +178,7 @@
           </div>
         </div>
         <!-- 底部版权 -->
-        <div class="footer">
+        <div class="footer" id="aboutSite">
           <p>桃李春风一杯酒，江湖夜雨十年灯</p>
           <p>本站源码存于gitee(vue3版本)，UI参考POETIZE-最美博客</p>
           <p>本网站部分源于网络，仅供学习参考</p>
@@ -181,7 +191,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, onMounted } from "vue";
 import Navigation from "@/components/layout/NavigationMenu.vue";
 import scrollMessage from "@/components/business/essay/ScrollMessage.vue";
 import TagCard from "@/components/business/essay/TagCard.vue";
@@ -193,7 +203,6 @@ import { API_ORIGIN } from "@/api/base";
 import { debounce } from "@/utils/debounce"; // 导入防抖函数
 const mainStore = useMainStore();
 const authStore = useAuthStore();
-import { randomAssistanceColor } from '@/styles/palette';
 
 /** ------------------------ 获取分类 ------------------------ */
 const navData = ref([]);
@@ -291,147 +300,338 @@ const listDetail = (id) => {
 onMounted(() => {
   initializeData();
 });
-
-onBeforeUnmount(() => {
-});
 </script>
 <style scoped lang="scss">
-$count: 10;
 $contentWidth: 65rem; // 内容宽度
 
+// ── B 项目 Dark Glass 卡片外观（.glass.glass--dark.glass-card）─────────────
+// 只搬运外观（背景/描边/模糊/阴影/反光/hover 浮起），不改各卡片原有布局、尺寸、圆角与内容
+// 色值全部按 B 项目 style.css 实际值在本文件内联声明，不新增全局令牌
+@mixin darkGlassCard {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(0, 0, 0, 0.28); // B: --glass-dark-md（暗色）
+  border: 1px solid rgba(255, 255, 255, 0.1); // B: .glass--dark border-color
+  backdrop-filter: blur(18px); // B: --blur-md
+  -webkit-backdrop-filter: blur(18px);
+  // B: --shadow-glass（暗色）
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 360ms cubic-bezier(0.22, 0.68, 0, 1.2),
+    box-shadow 360ms cubic-bezier(0.22, 0.68, 0, 1.2),
+    background-color 360ms ease;
+
+  // B: .glass::before 顶部反光（压在内容之下，避免白色渐变削弱文字对比度）
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0) 50%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  // B: .glass-card::after hover 时浮现的立体高光
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background-image: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0) 40%,
+        rgba(255, 255, 255, 0.08) 100%);
+    opacity: 0;
+    transition: opacity 360ms ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  // B: .glass-card:hover —— 上浮 + 浮起阴影 + 玻璃面提亮
+  &:hover {
+    transform: translateY(-6px) scale(1.01);
+    background-color: rgba(255, 255, 255, 0.2); // B: --glass-white-md（暗色）
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2); // B: --shadow-float（暗色）
+
+    &::after {
+      opacity: 1;
+    }
+  }
+
+  // B: [data-theme="light"] 覆盖值
+  [data-theme='light'] & {
+    background-color: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.14);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+    &::before {
+      background-image: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.65) 0%,
+          rgba(255, 255, 255, 0) 50%);
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+  }
+}
+
 #informalEssay {
+  // 背景交给 App.vue 的全站液态玻璃层（渐变底 + 光斑，随 data-theme 过渡），
+  // 本页不再自绘背景图 / 遮罩 / 波浪
+  position: relative;
+  min-height: 100vh;
+  font-family: var(--app-font-family);
 
   // 通用阴影
   .box__shadow {
     box-shadow: 0px 0px 6px 4px rgba(var(--mask-rgb), 0.1);
   }
 
-  // 背景图
-  .backPhoto {
-    width: 100vw;
-    height: 50%;
-    min-height: 500px;
-    background-size: cover;
-    z-index: -2;
-    background-position: center;
-    position: fixed;
-    animation: zoomInDown 0.6s ease-out forwards;
-    background-image: url("../../assets/img/essay/infomalEssay.png");
-  }
-
-  // 遮罩
-  .mask {
-    width: 100%;
-    height: 100%;
-    position: fixed;
-    top: 0;
-    background-color: rgba(var(--mask-rgb), 0.063);
-    z-index: -1;
-  }
-
-  //  文字动画
-  .text {
-    height: 19rem;
+  // ── 头部 Hero ───────────────────────────────────────────────────────────
+  // 结构沿用 B 项目 header 模块（kicker / title / sub / cta / stats），
+  // 颜色一律消费本站令牌（自动跟随 data-theme），字体跟随本站 --app-font-family
+  .hero {
     position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 7.5rem 1.5rem 4.5rem;
+    text-align: center;
 
-    .text-effect {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      z-index: 5;
-      color: var(--text-on-dark);
-      font-family: var(--app-font-family);
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: 0.2rem;
+    &__kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      text-align: center;
-      transform: translate(-50%, -100%);
-      border-right: 0.1em solid;
-      width: 16rem;
-      margin: 2em 1em;
-      white-space: nowrap;
+      color: var(--text-sec-color);
+      transition: color var(--transition-duration) var(--transition-timing);
+      animation: heroCascade 0.7s var(--transition-timing) 0.1s both;
+    }
+
+    // 渐变标题：起止色取本站文字色 / 主色 / 强调色，两主题自动换色
+    &__title {
+      margin: 0;
+      font-size: clamp(1.8rem, 5.5vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: 0.06em;
+      color: var(--text-color);
+      background-image: linear-gradient(135deg,
+          var(--text-color) 18%,
+          var(--primary-color) 62%,
+          var(--color-accent) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: heroCascade 0.8s var(--transition-timing) 0.2s both;
+    }
+
+    &__sub {
+      margin: 0;
+      max-width: 34rem;
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: var(--text-sec-color);
+      transition: color var(--transition-duration) var(--transition-timing);
+      animation: heroCascade 0.8s var(--transition-timing) 0.3s both;
+    }
+
+    &__cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      animation: heroCascade 0.8s var(--transition-timing) 0.4s both;
+    }
+
+    // 玻璃按钮：backdrop-filter + 半透明令牌，随主题过渡
+    &__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.66rem 1.6rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-default);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      color: var(--text-color);
+      background-color: rgba(var(--highlight-rgb), 0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-card-outline);
+      transition: background-color var(--transition-duration) var(--transition-timing),
+        border-color var(--transition-duration) var(--transition-timing),
+        transform 0.18s ease, box-shadow 0.18s ease;
+
+      // 浏览文章按钮：完整照搬 B 项目 .glass.glass-btn.glass-btn--primary
+      // 颜色按 B 项目实际值在本文件内声明，不引用全局令牌
+      &--primary {
+        position: relative;
+        overflow: hidden;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        background-color: transparent;
+        background-image: linear-gradient(135deg,
+            rgba(94, 231, 223, 0.5) 0%,
+            rgba(59, 130, 246, 0.5) 100%);
+        border: 1px solid rgba(94, 231, 223, 0.45);
+        box-shadow: 0 4px 24px rgba(94, 231, 223, 0.3),
+          inset 0 1px 1px rgba(255, 255, 255, 0.45),
+          inset 0 -1px 1px rgba(0, 0, 0, 0.1);
+        transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 180ms ease, background-image 180ms ease;
+
+        // B 项目 .glass-btn::before 顶部反光层
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          background-image: linear-gradient(135deg,
+              rgba(255, 255, 255, 0.4) 0%,
+              rgba(255, 255, 255, 0) 50%);
+          pointer-events: none;
+        }
+
+        &:hover {
+          background-image: linear-gradient(135deg,
+              rgba(94, 231, 223, 0.7) 0%,
+              rgba(59, 130, 246, 0.7) 100%);
+          box-shadow: 0 8px 36px rgba(94, 231, 223, 0.5),
+            inset 0 1px 1px rgba(255, 255, 255, 0.45),
+            inset 0 -1px 1px rgba(0, 0, 0, 0.1);
+          transform: translateY(-2px);
+        }
+
+        &:active {
+          transform: scale(0.96);
+        }
+
+        // 亮色主题：B 项目 [data-theme="light"] .glass-btn--primary 覆盖值
+        [data-theme='light'] & {
+          background-image: linear-gradient(135deg,
+              rgba(8, 145, 178, 0.55) 0%,
+              rgba(37, 99, 235, 0.55) 100%);
+          border-color: rgba(8, 145, 178, 0.5);
+
+          &:hover {
+            background-image: linear-gradient(135deg,
+                rgba(8, 145, 178, 0.75) 0%,
+                rgba(37, 99, 235, 0.75) 100%);
+          }
+        }
+      }
+
+      &--ghost:hover {
+        background-color: rgba(var(--highlight-rgb), 0.3);
+        transform: translateY(-2px);
+      }
+
+      &:active {
+        transform: scale(0.96);
+      }
+    }
+
+    &__stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      width: min(48rem, 100%);
+      margin-top: 3rem;
+      animation: heroCascade 0.8s var(--transition-timing) 0.5s both;
+    }
+
+    // 统计卡：本站卡片底色 + 顶部高光，跨主题过渡
+    &__stat {
+      position: relative;
       overflow: hidden;
-      animation: typing 3s steps(20, end),
-        cursor-blink 0.3s step-end infinite alternate;
-    }
+      padding: 1.4rem 1rem;
+      border-radius: 1.25rem;
+      border: 1px solid var(--border-default);
+      background-color: var(--card-background);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-card-outline);
+      transition: background-color var(--transition-duration) var(--transition-timing),
+        border-color var(--transition-duration) var(--transition-timing),
+        transform 0.18s ease;
 
-    @keyframes typing {
-      from {
-        width: 0;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(135deg,
+            rgba(var(--highlight-rgb), 0.3) 0%,
+            rgba(var(--highlight-rgb), 0) 55%);
+        pointer-events: none;
+      }
+
+      &:hover {
+        transform: translateY(-4px);
       }
     }
 
-    @keyframes cursor-blink {
-      50% {
-        border-color: transparent;
-      }
+    &__stat-num {
+      position: relative;
+      font-size: 1.9rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-color);
+      background-image: linear-gradient(135deg, var(--text-color) 10%, var(--primary-color) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    &__stat-desc {
+      position: relative;
+      margin-top: 0.3rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      transition: color var(--transition-duration) var(--transition-timing);
+    }
+  }
+
+  // 入场动画：位移 + 模糊收敛（B 项目 cascade-in 的等价实现）
+  @keyframes heroCascade {
+    0% {
+      opacity: 0;
+      transform: translateY(24px) scale(0.97);
+      filter: blur(8px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
     }
   }
 
   .container {
     animation: zoomInUp 0.6s ease-out;
 
-    // 波浪动画
-    .waveAnimation {
-      overflow: hidden;
-      margin: auto;
-
-      .waveWrapperInner {
-        position: absolute;
-        width: 100%;
-        overflow: hidden;
-        height: 5rem;
-
-        .wave {
-          position: absolute;
-          left: 0;
-          width: 200%;
-          height: 100%;
-          background-repeat: repeat no-repeat;
-          background-position: 0 bottom;
-          transform-origin: center bottom;
-        }
-
-        .waveTop {
-          background-size: 50% 80px;
-          background-image: url("@/assets/img/essay/wave-top.png");
-          animation: move_wave 20s linear infinite;
-        }
-
-        .waveMiddle {
-          background-size: 50% 90px;
-          background-image: url("@/assets/img/essay/wave-mid.png");
-          animation: move_wave 15s linear infinite;
-        }
-
-        .waveBottom {
-          background-size: 50% 70px;
-          background-image: url("@/assets/img/essay/wave-bot.png");
-          animation: move_wave 18s linear infinite;
-        }
-      }
-
-      .bgTop {
-        z-index: 15;
-        opacity: 0.5;
-      }
-
-      .bgMiddle {
-        z-index: 10;
-        opacity: 0.75;
-      }
-
-      .bgBottom {
-        z-index: 5;
-      }
-    }
-
     .content {
       width: 100%;
-      margin-top: 5rem;
+      margin-top: 0;
       padding: 1rem 0 0 0;
-      background-color: var(--bg-surface);
 
       .content__box {
         font-family: var(--app-font-family);
@@ -447,17 +647,10 @@ $contentWidth: 65rem; // 内容宽度
           width: 25%;
 
           .personCard {
-            background-image: linear-gradient(135deg,
-                var(--deco-light-2) 15%,
-                var(--deco-light) 100%);
+            @include darkGlassCard;
             border-radius: 10px;
             padding: 1rem 0;
-            transition: all 0.3s;
             @include flexCenter(column, center);
-
-            &:hover {
-              box-shadow: 5px 5px 0px 0px rgba(var(--mask-rgb), 0.2);
-            }
 
             .profilePicture {
               width: 6rem;
@@ -517,6 +710,7 @@ $contentWidth: 65rem; // 内容宽度
 
           // 搜索文章
           .search {
+            @include darkGlassCard;
             border-radius: 10px;
             padding: 0.8rem;
             margin: 1.5rem 0;
@@ -535,6 +729,7 @@ $contentWidth: 65rem; // 内容宽度
               input {
                 border-radius: 1rem;
                 border: 2px solid var(--primary-color);
+                background-color: transparent;
                 padding: 0.2rem 1rem;
                 padding-right: 2rem;
                 width: 100%;
@@ -567,6 +762,7 @@ $contentWidth: 65rem; // 内容宽度
 
           // 友站
           .friendWeb {
+            @include darkGlassCard;
             border-radius: 10px;
             padding: 1rem;
             margin: 1.5rem 0;
@@ -580,11 +776,10 @@ $contentWidth: 65rem; // 内容宽度
 
           //推荐位
           .recommend {
+            @include darkGlassCard;
             border-radius: 10px;
             padding: 1rem;
-            transition: all 0.3s;
             margin: 1.5rem 0;
-            position: relative;
 
             h1 {
               color: var(--deco-primary);
@@ -608,19 +803,6 @@ $contentWidth: 65rem; // 内容宽度
                   height: 100%;
                   border-radius: 10px;
                 }
-
-                .recommend__content__text {
-                  position: absolute;
-                  top: -2rem;
-                  left: -2rem;
-                  width: calc(100% + $count * 2rem);
-                  height: calc(100% + $count * 2rem);
-                  border-radius: calc($count * $contentWidth / $contentWidth * 10px);
-                  animation-name: move_wave;
-                  animation-duration: calc($count * $contentWidth / $contentWidth * 20s);
-                  animation-timing-function: linear;
-                  animation-iteration-count: infinite;
-                }
               }
             }
 
@@ -629,16 +811,19 @@ $contentWidth: 65rem; // 内容宽度
             }
           }
 
-          //锚点导航
+          // 标签云（TagCard 组件）：仅在本页覆盖为 Dark Glass 外观，组件本身不改
+          :deep(.tag-card) {
+            @include darkGlassCard;
+          }
+
+          //锚点导航：同样换成 B 项目 Dark Glass 外观，原分类渐变底色由玻璃面替代
           .anchorPointNav {
             margin-top: 1.5rem;
 
             .anchorPointList {
               li {
+                @include darkGlassCard;
                 border-radius: 0.5rem;
-                background-image: linear-gradient(100deg,
-                    var(--deco-primary) 15%,
-                    var(--deco-primary) 100%);
                 margin-bottom: 1.5rem;
 
                 a {
@@ -647,6 +832,8 @@ $contentWidth: 65rem; // 内容宽度
                   flex-wrap: wrap;
                   font-size: 0.9rem;
                   border-radius: 154;
+                  // 全局 a 为固定 #ffffff，亮色主题下玻璃面偏亮会读不清，改为主题文字色
+                  color: var(--text-color);
 
                   p:nth-child(2) {
                     padding: 0.8rem 0;
@@ -657,24 +844,6 @@ $contentWidth: 65rem; // 内容宽度
                   p:nth-child(3) {
                     font-weight: 700;
                   }
-                }
-
-                &:nth-child(2) {
-                  background-image: linear-gradient(100deg,
-                      var(--deco-primary) 15%,
-                      var(--deco-primary) 100%);
-                }
-
-                &:nth-child(3) {
-                  background-image: linear-gradient(100deg,
-                      var(--deco-danger) 15%,
-                      var(--deco-warning) 100%);
-                }
-
-                &:nth-child(4) {
-                  background-image: linear-gradient(100deg,
-                      var(--deco-danger) 15%,
-                      var(--deco-warning) 100%);
                 }
               }
             }
@@ -734,9 +903,50 @@ $contentWidth: 65rem; // 内容宽度
               padding: 1.5rem 0;
 
               .specific__content {
+                // 外观照搬 B 项目 .glass.glass--liquid.footer__cta：
+                // 液态玻璃背景 + 白色描边 + 顶部反射 + 青紫光斑 + 边缘呼吸光晕
+                // 布局、尺寸、圆角、内部内容样式保持 A 项目原样
                 border-radius: 0.5rem;
                 overflow: hidden;
                 transition: all 0.3s;
+                position: relative;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                backdrop-filter: blur(60px);
+                -webkit-backdrop-filter: blur(60px);
+                // 暗色主题：只保留静态玻璃阴影，不做 edge-glow 呼吸光晕
+                box-shadow:
+                  0 8px 32px rgba(0, 0, 0, 0.28),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+                // .glass::before 顶部反射（z-index:-1 → 压在内容之下，不影响内部内容）
+                &::before {
+                  content: '';
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 50%);
+                  pointer-events: none;
+                  border-radius: inherit;
+                  z-index: -1;
+                }
+
+                // .footer__cta-orb 青紫光斑（用伪元素替代，不新增 DOM）
+                &::after {
+                  content: '';
+                  position: absolute;
+                  top: -60px;
+                  right: -40px;
+                  width: 180px;
+                  height: 180px;
+                  background: radial-gradient(circle, #5ee7df, #b490f5);
+                  opacity: 0.2;
+                  filter: blur(40px);
+                  pointer-events: none;
+                  z-index: -1;
+                  animation:
+                    specific-liquid-morph 6s ease-in-out infinite,
+                    specific-float 5s ease-in-out infinite;
+                }
 
                 .image {
                   position: relative;
@@ -751,7 +961,7 @@ $contentWidth: 65rem; // 内容宽度
 
                 .text__content {
                   padding: 0.5rem;
-                  color: var(--text-on-dark);
+                  color: var(--text-color);
 
                   img {
                     margin-right: 0.25rem;
@@ -774,7 +984,7 @@ $contentWidth: 65rem; // 内容宽度
                     padding: 0.5rem 0;
                     font-size: 1rem;
                     font-weight: 700;
-                    color: black;
+                    color: var(--text-color);
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
@@ -793,28 +1003,211 @@ $contentWidth: 65rem; // 内容宽度
                     }
                   }
 
-                  // 底部标签
+                  // 底部标签：照搬 B 项目 Chips「Colour variants」（glass + glass-chip 变体字面量）
                   .footer__tags {
                     @include flexCenter(row, flex-start);
+                    flex-wrap: wrap;
+                    gap: 0.5rem;
 
-                    p {
-                      background-color: var(--btn-color);
-                      @include text-color('text-color');
-                      display: flex;
-                      justify-content: center;
-                      padding: 0.25rem 0.5rem;
-                      border-radius: 0.15rem;
-                      margin-right: 0.5rem;
+                    .footer__tag {
+                      position: relative;
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 0.5rem;
+                      padding: 0.1rem 0.6rem 0.1rem 0.5rem;
+                      border-radius: 10px;
+                      font-size: 0.82rem;
+                      font-weight: 400;
+                      letter-spacing: 0.02em;
+                      cursor: pointer;
+                      user-select: none;
+                      overflow: hidden;
+                      backdrop-filter: blur(18px);
+                      -webkit-backdrop-filter: blur(18px);
+                      box-shadow:
+                        0 8px 32px rgba(0, 0, 0, 0.28),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+                      // B 第一个 chip 的入场动画（chip-enter：缩放淡入）
+                      // fill 用 backwards 而非 both，避免动画结束后锁死 transform 导致 hover 上浮失效
+                      animation: chip-enter 360ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+                      transition:
+                        background 180ms,
+                        border-color 180ms,
+                        box-shadow 180ms,
+                        transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
-                      span {
+                      // .glass::before 顶部反射
+                      &::before {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 50%);
+                        pointer-events: none;
+                        border-radius: inherit;
+                        z-index: 1;
+                      }
+
+                      .footer__tag-icon {
+                        position: relative;
+                        z-index: 2;
+                        width: 1rem;
+                        height: 1rem;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex-shrink: 0;
+                        background: rgba(255, 255, 255, 0.15);
+                        border: 1px solid rgba(255, 255, 255, 0.2);
+                        overflow: hidden;
+                        @include flexCenter(center, center);
+
+                        img {
+                          width: 70%;
+                          height: 70%;
+                          object-fit: contain;
+                          margin: 0ch;
+                        }
+                      }
+
+                      .footer__tag-label {
+                        position: relative;
+                        z-index: 2;
                         font-size: 0.7rem;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                      }
+                    }
+
+                    // 变体一：aqua
+                    .footer__tag--aqua {
+                      background: rgba(94, 231, 223, 0.14);
+                      border: 1px solid rgba(94, 231, 223, 0.3);
+                      color: #5ee7df;
+                    }
+
+                    // 变体二：violet
+                    .footer__tag--violet {
+                      background: rgba(180, 144, 245, 0.14);
+                      border: 1px solid rgba(180, 144, 245, 0.3);
+                      color: #b490f5;
+                    }
+
+                    [data-theme='light'] & {
+                      .footer__tag {
+                        color: #0f172a;
+                        box-shadow:
+                          0 8px 32px rgba(0, 0, 0, 0.1),
+                          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+                        &::before {
+                          background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 50%);
+                        }
+
+                        .footer__tag-icon {
+                          background: rgba(15, 23, 42, 0.08);
+                          border-color: rgba(15, 23, 42, 0.14);
+                        }
+                      }
+
+                      .footer__tag--aqua {
+                        background: rgba(8, 145, 178, 0.1);
+                        border-color: rgba(8, 145, 178, 0.3);
+                        color: #0891b2;
+                      }
+
+                      .footer__tag--violet {
+                        background: rgba(109, 40, 217, 0.1);
+                        border-color: rgba(109, 40, 217, 0.28);
+                        color: #6d28d9;
+                      }
+                    }
+
+                    @keyframes chip-enter {
+                      0% {
+                        opacity: 0;
+                        transform: scale(0.72) translateY(4px);
+                      }
+
+                      100% {
+                        opacity: 1;
+                        transform: scale(1) translateY(0);
                       }
                     }
                   }
                 }
 
                 &:hover {
-                  box-shadow: rgba(var(--mask-rgb), 0.498) 0px 1.15244px 19.6189px -5.58078px;
+                  // 原 hover 阴影已被 edge-glow 动画接管，改为轻微上浮
+                  transform: translateY(-3px);
+                }
+
+                // 亮色主题：照搬 B 项目 [data-theme="light"] 的阴影 / 反射 / 光斑覆盖值
+                // 暗色不做呼吸光晕，故 breathing 动画只在亮色下挂载
+                [data-theme='light'] & {
+                  //animation: specific-edge-glow-light 5s ease-in-out infinite;
+
+                  &::before {
+                    background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 50%);
+                  }
+
+                  &::after {
+                    background: radial-gradient(circle, #0891b2, #6d28d9);
+                    opacity: 0.14;
+                  }
+                }
+
+                // @keyframes specific-edge-glow-light {
+
+                //   0%,
+                //   100% {
+                //     box-shadow:
+                //       0 8px 32px rgba(0, 0, 0, 0.1),
+                //       inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                //       0 0 0 0 rgba(94, 231, 223, 0);
+                //   }
+
+                //   50% {
+                //     box-shadow:
+                //       0 8px 32px rgba(0, 0, 0, 0.1),
+                //       inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                //       0 0 30px 6px rgba(94, 231, 223, 0.35);
+                //   }
+                // }
+
+                @keyframes specific-liquid-morph {
+                  0% {
+                    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+                  }
+
+                  25% {
+                    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+                  }
+
+                  50% {
+                    border-radius: 50% 60% 30% 60% / 40% 40% 70% 60%;
+                  }
+
+                  75% {
+                    border-radius: 60% 40% 60% 30% / 60% 70% 40% 50%;
+                  }
+
+                  100% {
+                    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+                  }
+                }
+
+                @keyframes specific-float {
+
+                  0%,
+                  100% {
+                    transform: translateY(0);
+                  }
+
+                  50% {
+                    transform: translateY(-12px);
+                  }
                 }
               }
             }
@@ -823,46 +1216,50 @@ $contentWidth: 65rem; // 内容宽度
       }
     }
 
-    //底部版权
+    //底部版权：亮色=主色实底暖彩带，暗色=深色微光带，随 data-theme 切换（颜色走令牌）
     .footer {
       width: 100%;
-      background-image: url("@/assets/img/treasure/helpLinkFooterBG.jpg");
-      background-size: cover;
-      background-position: 100% 100%;
       @include flexCenter(column, center);
       border-top-left-radius: 3rem;
       border-top-right-radius: 3rem;
-      padding: 0.9rem 0;
+      padding: 1.2rem 0 0.9rem;
       position: relative;
       overflow: hidden;
       font-size: 0.8rem;
       z-index: 1;
       font-family: var(--app-font-family);
-
-      &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(var(--mask-rgb), 0.5);
-        border-top-left-radius: 3rem;
-        border-top-right-radius: 3rem;
-        z-index: -1;
-      }
+      background-color: rgba(var(--primary-color-rgb), 0.92);
+      background-image: linear-gradient(120deg, rgba(var(--highlight-rgb), 0.16) 0%, rgba(var(--color-accent-rgb), 0.5) 100%);
+      border-top: 1px solid rgba(var(--highlight-rgb), 0.3);
+      box-shadow: 0 -10px 34px rgba(var(--primary-color-rgb), 0.26);
+      @include theme-transition();
 
       p {
-        color: white;
+        color: var(--text-on-dark);
         margin-bottom: 1rem;
-
-        &:nth-child(1) {
-          color: white;
-        }
+        letter-spacing: 0.02em;
+        text-shadow: 0 1px 2px rgba(var(--mask-rgb), 0.18);
 
         &:nth-child(2) {
-          color: var(--text-on-dark);
+          color: rgba(var(--highlight-rgb), 0.78);
           font-size: 0.7rem;
+        }
+      }
+
+      // 暗色主题：换成深色底 + 主色微光，文字回到正文色
+      [data-theme='dark'] & {
+        background-color: var(--bg-surface-alt);
+        background-image: linear-gradient(120deg, rgba(var(--primary-color-rgb), 0.22) 0%, rgba(var(--color-accent-rgb), 0.14) 100%);
+        border-top-color: rgba(var(--highlight-rgb), 0.16);
+        box-shadow: 0 -10px 34px rgba(var(--mask-rgb), 0.45);
+
+        p {
+          color: var(--text-color);
+          text-shadow: none;
+
+          &:nth-child(2) {
+            color: var(--text-sec-color);
+          }
         }
       }
     }
@@ -906,20 +1303,6 @@ $contentWidth: 65rem; // 内容宽度
     /* 三角形顶部的透明度和宽度 */
     border-bottom: 15px solid transparent;
     /* 三角形底部的透明度和宽度 */
-  }
-}
-
-@keyframes move_wave {
-  0% {
-    transform: translateX(0) translateZ(0) scaleY(1);
-  }
-
-  50% {
-    transform: translateX(-25%) translateZ(0);
-  }
-
-  100% {
-    transform: translateX(-50%) translateZ(0) scaleY(1);
   }
 }
 </style>

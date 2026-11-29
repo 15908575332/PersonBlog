@@ -4,6 +4,7 @@
       <!-- 渐变背景色增加过渡动画 -->
       <template v-if="finalShouldShowGlobalBg">
         <div class="background-container">
+          <div class="liquid-scene"><i></i><i></i><i></i></div>
           <div class="gradient-bg light-bg"
             :class="[`bg-type-${currentBgConfig.type}`, { active: currentTheme === 'light' }]" :style="bgStyle">
           </div>
@@ -280,7 +281,8 @@ const noGlobalBgPrefixes = [ // 路由及其所有子路由都会显示背景色
   '/recordList',
   '/contactUs',
   // '/family',
-  '/resetPassword'
+  '/resetPassword',
+  '/InformalEssay' // 随笔页已去掉自绘背景图/波浪，改用全站液态玻璃渐变背景
 ];
 
 // 计算是否显示全局背景
@@ -385,7 +387,8 @@ const backgroundPreviews = [
   {
     name: '极光渐变',
     type: 'gradient',
-    gradient: 'linear-gradient(0deg,rgba(var(--primary-sub-rgb),.14) 0%,rgba(var(--primary-color-rgb),.12) 100%)'
+    // 液态玻璃亮色：三色光斑径向渐变 + #e8f0fa 底色由 CSS .light-bg.active 提供
+    gradient: `radial-gradient(circle at 15% 8%, rgba(94,231,223,.32), transparent 45%),radial-gradient(circle at 85% 92%, rgba(180,144,245,.30), transparent 45%),radial-gradient(circle at 50% 60%, rgba(255,210,127,.18), transparent 40%)`
   },
   {
     name: '胶片噪点',
@@ -580,6 +583,15 @@ $insideShadow: calc($width * 0) calc($width * -0.025) calc($width * 0.025) 0 rgb
   min-height: 100vh;
   overflow: hidden;
 
+  // 全局背景层：固定锚定视口（对齐 B 项目 .scene 的 fixed 定位），
+  // 避免它跟着页面内容一起滚动、被拉伸成整页高度导致渐变光斑变形
+  .background-container {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
   //  渐变背景色增加过渡动画
   &::before {
     content: '';
@@ -610,6 +622,8 @@ $insideShadow: calc($width * 0) calc($width * -0.025) calc($width * 0.025) 0 rgb
     /* 激活状态 */
     &.active {
       opacity: 1;
+      /* 液态玻璃亮色底色 */
+      background-color: #e8f0fa;
     }
 
     /* 噪点纹理 */
@@ -635,7 +649,10 @@ $insideShadow: calc($width * 0) calc($width * -0.025) calc($width * 0.025) 0 rgb
   }
 
   .dark-bg {
-    background: linear-gradient(to left, var(--deco-dark) 0%, var(--deco-dark) 50%, var(--deco-dark) 100%);
+    background: radial-gradient(circle at 15% 8%, rgba(94, 231, 223, .32), transparent 45%),
+      radial-gradient(circle at 85% 92%, rgba(180, 144, 245, .30), transparent 45%),
+      radial-gradient(circle at 50% 60%, rgba(255, 210, 127, .18), transparent 40%),
+      #0b0e1a;
     opacity: 0;
 
     &.active {
@@ -646,6 +663,38 @@ $insideShadow: calc($width * 0) calc($width * -0.025) calc($width * 0.025) 0 rgb
       opacity: 0;
     }
   }
+
+  /* ── 液态玻璃全屏场景层 ── */
+  .liquid-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity var(--transition-duration) var(--transition-timing);
+  }
+  .liquid-scene i {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    animation: blob-drift var(--dur, 18s) ease-in-out infinite alternate;
+  }
+  /* 光斑尺寸与位置 —— 暗色侧默认浓、亮色侧淡由主题类控制 opacity */
+  .liquid-scene i:nth-child(1) { width:700px;height:700px;background:radial-gradient(circle,#5ee7df,#3b82f6);top:-200px;left:-150px;--dur:22s }
+  .liquid-scene i:nth-child(2) { width:600px;height:600px;background:radial-gradient(circle,#b490f5,#ec4899);bottom:-200px;right:-100px;animation-delay:-8s }
+  .liquid-scene i:nth-child(3) { width:400px;height:400px;background:radial-gradient(circle,#ffd27f,#f7a8c4);top:40%;left:50%;--dur:25s;animation-delay:-13s }
+  /* 亮色模式光斑压淡 */
+  &.light > .background-container > .liquid-scene i {
+    opacity: .3 !important;
+  }
+}
+
+/* ── blob 漂移动画 ── */
+@keyframes blob-drift {
+  0% { transform: translate(0, 0) scale(1) }
+  33% { transform: translate(60px, -40px) scale(1.08) }
+  66% { transform: translate(-40px, 60px) scale(.94) }
+  100% { transform: translate(30px, 30px) scale(1.04) }
 }
 
 //工具栏
