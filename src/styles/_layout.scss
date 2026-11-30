@@ -63,3 +63,6 @@
     @include background("bg-card-glass");
   }
 }
+
+// 弹窗打开时禁止背景滚动：内层容器由 ModalBox 直接切 overflow，视口滚动由组件拦 wheel/touchmove/键盘事件，
+// 均不改变页面滚动位置与布局，因此无需在 html/body 上加 overflow 或 fixed，避免触发 scroll 事件导致导航栏等回弹

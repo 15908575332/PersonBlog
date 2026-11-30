@@ -703,7 +703,7 @@ $insideShadow: calc($width * 0) calc($width * -0.025) calc($width * 0.025) 0 rgb
   position: fixed;
   right: 2vw;
   bottom: 2vw;
-  z-index: 999;
+  z-index: 998;
   overflow: hidden;
   box-shadow: 0px 0px 0.75rem 0px rgba(var(--mask-rgb), 0.2);
   @include flexCenter(column, space-around);

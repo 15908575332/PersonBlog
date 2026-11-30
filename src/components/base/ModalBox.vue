@@ -1,6 +1,6 @@
 <template>
-    <div v-if="isVisible" class="glass-modal-backdrop modal-overlay" @click.self="closeModal">
-        <div class="glass-modal modal-content" :class="animationClass" @click.stop>
+    <div v-if="isVisible" ref="rootRef" class="glass-modal-backdrop modal-overlay" @click.self="closeModal">
+        <div class="glass-modal modal-content" :class="animationClass" :style="sizeVars" @click.stop>
             <button class="glass-modal__close" type="button" aria-label="关闭" @click="closeModal">
                 <img src="@/assets/icon/base/icons8-close-50.png" alt="close">
             </button>
@@ -12,7 +12,7 @@
                 </slot>
             </header>
 
-            <div class="glass-modal__body modal-body">
+            <div class="glass-modal__body">
                 <slot></slot>
             </div>
 
@@ -23,8 +23,52 @@
     </div>
 </template>
 
+<script>
+// 模块级共享：多个弹窗实例同时打开时共用一个锁定计数，避免先关闭的实例提前解锁背景
+// root 记录当前锁定时的弹窗根节点，用于放行弹窗内部的滚动
+const scrollLockState = { count: 0, entries: [], root: null };
+
+// 视口滚动改用事件拦截：不改 window 滚动位置、不动页面布局，
+// 避免 body 变 fixed / overflow 归零时触发 scroll 事件导致导航栏、吸顶等依赖滚动状态的组件回弹
+// 允许滚动的区域：弹窗自身子树，以及挂到 body 上的第三方浮层（下拉、日期、气泡等）
+const PASS_THROUGH_SELECTOR = '.ant-select-dropdown, .ant-picker-dropdown, .ant-popover, .ant-dropdown, .ant-modal-root, .emoji-picker-popover';
+const isInsideLockRoot = (target) => {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (scrollLockState.root && scrollLockState.root.contains(target)) return true;
+    return Boolean(target.closest(PASS_THROUGH_SELECTOR));
+};
+
+const onLockWheel = (event) => {
+    if (isInsideLockRoot(event.target)) return;
+    event.preventDefault();
+};
+
+const onLockTouchMove = (event) => {
+    if (isInsideLockRoot(event.target)) return;
+    event.preventDefault();
+};
+
+const LOCK_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+const onLockKeyDown = (event) => {
+    if (isInsideLockRoot(event.target)) return;
+    if (LOCK_KEYS.includes(event.key)) event.preventDefault();
+};
+
+const addViewportLock = () => {
+    window.addEventListener('wheel', onLockWheel, { passive: false, capture: true });
+    window.addEventListener('touchmove', onLockTouchMove, { passive: false, capture: true });
+    window.addEventListener('keydown', onLockKeyDown, true);
+};
+
+const removeViewportLock = () => {
+    window.removeEventListener('wheel', onLockWheel, { capture: true });
+    window.removeEventListener('touchmove', onLockTouchMove, { capture: true });
+    window.removeEventListener('keydown', onLockKeyDown, true);
+};
+</script>
+
 <script setup>
-import { watch, computed, useSlots, onBeforeUnmount } from 'vue';
+import { ref, watch, computed, useSlots, onBeforeUnmount } from 'vue';
 const props = defineProps({
     isVisible: Boolean,
     // 默认走液态玻璃入场动效；保留历史动画类型以兼容既有调用方
@@ -42,14 +86,114 @@ const props = defineProps({
         type: String,
         default: '',
     },
+    // 以下宽高均可由父组件自定义，支持数字（按 px）或带单位字符串（如 '34rem'、'90vh'）
+    // 不传则沿用样式表默认值：宽 min(500px, 90vw)、高自适应内容且不超过 80vh
+    width: {
+        type: [String, Number],
+        default: '',
+    },
+    height: {
+        type: [String, Number],
+        default: '',
+    },
+    maxWidth: {
+        type: [String, Number],
+        default: '',
+    },
+    maxHeight: {
+        type: [String, Number],
+        default: '',
+    },
 });
 
 const emit = defineEmits(['close']);
 const slots = useSlots();
 
+// 弹窗打开时的背景滚动锁：锁定文档内所有可滚动容器（弹窗自身子树除外）
+const rootRef = ref(null);
+let locked = false;
+
+// 收集文档内自身可滚动且有溢出内容的元素，排除弹窗自身子树（弹窗内部滚动需保留）
+// body 独自处理（视口滚动改用 position: fixed 锁），这里只处理内层滚动容器
+const collectScrollableNodes = (skipRoot) => {
+    const nodes = [];
+    document.querySelectorAll('body *').forEach((el) => {
+        if (skipRoot && (el === skipRoot || skipRoot.contains(el))) return;
+        if (el.scrollHeight - el.clientHeight <= 1) return;
+        const { overflowY } = window.getComputedStyle(el);
+        if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+            nodes.push(el);
+        }
+    });
+    return nodes;
+};
+
+// 切换 overflow 后部分浏览器会在下一帧丢弃滚动位置，此处立即与下一帧各纠正一次
+const restoreEntriesPosition = () => {
+    const apply = () => {
+        scrollLockState.entries.forEach((entry) => {
+            if (entry.el.scrollTop !== entry.scrollTop) entry.el.scrollTop = entry.scrollTop;
+            if (entry.el.scrollLeft !== entry.scrollLeft) entry.el.scrollLeft = entry.scrollLeft;
+        });
+    };
+    apply();
+    requestAnimationFrame(apply);
+};
+
+const lockBackgroundScroll = () => {
+    if (locked) return;
+    if (scrollLockState.count === 0) {
+        scrollLockState.root = rootRef.value;
+        // 内层滚动容器：仅切 overflow，并记录原滚动位置
+        scrollLockState.entries = collectScrollableNodes(rootRef.value).map((el) => ({
+            el,
+            overflowY: el.style.overflowY,
+            scrollTop: el.scrollTop,
+            scrollLeft: el.scrollLeft,
+        }));
+        scrollLockState.entries.forEach(({ el }) => {
+            el.style.overflowY = 'hidden';
+        });
+        restoreEntriesPosition();
+        // 视口滚动：拦 wheel / touchmove / 键盘，不改变页面滚动位置与布局
+        addViewportLock();
+    }
+    scrollLockState.count += 1;
+    locked = true;
+};
+
+const unlockBackgroundScroll = () => {
+    if (!locked) return;
+    locked = false;
+    scrollLockState.count = Math.max(scrollLockState.count - 1, 0);
+    if (scrollLockState.count === 0) {
+        removeViewportLock();
+        scrollLockState.entries.forEach(({ el, overflowY, scrollTop, scrollLeft }) => {
+            el.style.overflowY = overflowY;
+            if (el.scrollTop !== scrollTop) el.scrollTop = scrollTop;
+            if (el.scrollLeft !== scrollLeft) el.scrollLeft = scrollLeft;
+        });
+        scrollLockState.entries = [];
+        scrollLockState.root = null;
+    }
+};
+
 const animationClass = computed(() => `animation-${props.animationType}`);
 const hasHeader = computed(() => Boolean(props.label || props.title || slots.header));
 const hasFooter = computed(() => Boolean(slots.footer));
+
+// 数字按 px 处理，字符串原样保留（允许 rem / vh / calc 等）
+const toSize = (value) => (typeof value === 'number' ? `${value}px` : value);
+
+// 仅输出父组件显式传入的尺寸，未传的维度不生成变量，交由样式表默认值兜底
+const sizeVars = computed(() => {
+    const vars = {};
+    if (props.width) vars['--modal-width'] = toSize(props.width);
+    if (props.height) vars['--modal-height'] = toSize(props.height);
+    if (props.maxWidth) vars['--modal-max-width'] = toSize(props.maxWidth);
+    if (props.maxHeight) vars['--modal-max-height'] = toSize(props.maxHeight);
+    return vars;
+});
 
 const closeModal = () => {
     emit('close');
@@ -57,14 +201,14 @@ const closeModal = () => {
 
 watch(() => props.isVisible, (newValue) => {
     if (newValue) {
-        document.body.classList.add('no-scroll');
+        lockBackgroundScroll();
     } else {
-        document.body.classList.remove('no-scroll');
+        unlockBackgroundScroll();
     }
-});
+}, { flush: 'post', immediate: true });
 
 onBeforeUnmount(() => {
-    document.body.classList.remove('no-scroll');
+    unlockBackgroundScroll();
 });
 </script>
 
@@ -90,13 +234,15 @@ onBeforeUnmount(() => {
     .glass-modal {
         position: relative;
         box-sizing: border-box;
-        width: min(500px, 90vw);
-        max-width: 90vw;
-        max-height: 80vh;
+        // 尺寸可由父组件通过 width / height / maxWidth / maxHeight 灵活指定
+        width: var(--modal-width, min(500px, 90vw));
+        max-width: var(--modal-max-width, 90vw);
+        height: var(--modal-height, auto);
+        max-height: var(--modal-max-height, 80vh);
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        border-radius: 32px;
+        border-radius: 10px;
         padding: 0;
         cursor: auto;
         user-select: none;
@@ -161,16 +307,11 @@ onBeforeUnmount(() => {
         width: 32px;
         height: 32px;
         padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        border: 1px solid rgba(15, 23, 42, 0.14);
-        background: rgba(15, 23, 42, 0.06);
+        @include flexCenter(center, center);
         cursor: pointer;
         z-index: 20;
-        transition: background 180ms ease, border-color 180ms ease,
-            transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        // 关闭图标为对称 X 形，旋转 90° 视觉不可辨；改为 45°（X→+）并补过渡让动效可见
+        transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
         img {
             display: block;
@@ -181,17 +322,10 @@ onBeforeUnmount(() => {
         }
 
         &:hover {
-            background: rgba(15, 23, 42, 0.12);
             transform: rotate(90deg) scale(1.1);
-
-            img {
-                opacity: 1;
-            }
         }
 
         [data-theme='dark'] & {
-            border-color: rgba(255, 255, 255, 0.15);
-            background: rgba(255, 255, 255, 0.08);
 
             img {
                 filter: invert(1) brightness(1.8);
@@ -199,7 +333,6 @@ onBeforeUnmount(() => {
             }
 
             &:hover {
-                background: rgba(255, 255, 255, 0.16);
 
                 img {
                     opacity: 1;

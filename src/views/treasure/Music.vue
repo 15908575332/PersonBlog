@@ -277,59 +277,67 @@
     </div>
 
     <!-- 歌词 -->
-    <ModalBox class="lyrics-modal" :isVisible="isShowModal" @close="handChangeModal" animationType="slideUpFromBottom">
-      <div class="player-controls" :style="{ backgroundImage: `url(${currentSong.picture})` }">
-        <div class=" song-info">
-          <!-- 专辑图片 -->
-          <transition name="album" mode="out-in">
-            <div class="album-pic" :key="currentSong.picture" :class="{ playing: isPlaying, paused: !isPlaying }">
-              <img v-if="currentSong.picture" :src="currentSong.picture" alt="music-pic" />
-              <img v-else class="defalut-img" src="@/assets/img/treasure/default.jpg" alt="default">
+    <Transition name="lyrics-fade">
+      <div v-if="isShowModal" ref="lyricsLayerRef" class="lyrics-layer" @click.self="handChangeModal">
+        <div class="lyrics-panel" :style="lyricsPanelStyle">
+          <!-- 歌曲信息 -->
+          <div class="song-info">
+            <transition name="album" mode="out-in">
+              <div class="album-pic" :key="currentSong.picture" :class="{ playing: isPlaying, paused: !isPlaying }">
+                <img v-if="currentSong.picture" :src="currentSong.picture" alt="music-pic" />
+                <img v-else class="defalut-img" src="@/assets/img/treasure/default.jpg" alt="default">
+                <!-- 中心唱片圆：播放时旋转 -->
+                <span class="disc"></span>
+              </div>
+            </transition>
+            <div class="song-meta">
+              <p class="song-name">{{ currentSong?.name || '未在播放' }}</p>
+              <p class="song-artist">{{ currentSong?.artist || '未知歌手' }}</p>
             </div>
-          </transition>
-        </div>
+          </div>
 
-        <!-- 歌词 -->
-        <div class="lyrics-container">
-          <div class="lyrics-wrapper" ref="lyricsWrapper">
-            <div v-for="(line, index) in currentLyrics" :key="index" ref="lyricLine" class="lyric-line"
-              :class="{ active: currentLyricIndex === index }">
-              {{ line.text }}
+          <!-- 歌词 -->
+          <div class="lyrics-container">
+            <div class="lyrics-wrapper" ref="lyricsWrapper">
+              <div v-for="(line, index) in currentLyrics" :key="index" ref="lyricLine" class="lyric-line"
+                :class="{ active: currentLyricIndex === index }">
+                {{ line.text }}
+              </div>
+              <div v-if="!currentLyrics.length" class="no-lyrics">暂无歌词</div>
             </div>
-            <div v-if="!currentLyrics.length" class="no-lyrics">暂无歌词</div>
           </div>
-        </div>
-        <!-- 控制按钮 -->
-        <div class="controls">
-          <div @click="prevSong">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" fill="currentColor" class="size-6">
-              <path
-                d="M9.195 18.44c1.25.714 2.805-.189 2.805-1.629v-2.34l6.945 3.968c1.25.715 2.805-.188 2.805-1.628V8.69c0-1.44-1.555-2.343-2.805-1.628L12 11.029v-2.34c0-1.44-1.555-2.343-2.805-1.628l-7.108 4.061c-1.26.72-1.26 2.536 0 3.256l7.108 4.061Z" />
-            </svg>
-          </div>
-          <div @click="togglePlay">
-            <svg v-if="isPlaying" xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" fill="currentColor"
-              class="size-6">
-              <path fill-rule="evenodd"
-                d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z"
-                clip-rule="evenodd" />
-            </svg>
-            <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" viewBox="0 0 24 24" fill="currentColor"
-              class="size-6">
-              <path fill-rule="evenodd"
-                d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z"
-                clip-rule="evenodd" />
-            </svg>
-          </div>
-          <div @click="nextSong">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" fill="currentColor" class="size-6">
-              <path
-                d="M5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v8.122c0 1.44 1.555 2.343 2.805 1.628L12 14.471v2.34c0 1.44 1.555 2.343 2.805 1.628l7.108-4.061c1.26-.72 1.26-2.536 0-3.256l-7.108-4.061C13.555 6.346 12 7.249 12 8.689v2.34L5.055 7.061Z" />
-            </svg>
+          <!-- 控制按钮 -->
+          <div class="controls">
+            <div @click="prevSong">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                <path
+                  d="M9.195 18.44c1.25.714 2.805-.189 2.805-1.629v-2.34l6.945 3.968c1.25.715 2.805-.188 2.805-1.628V8.69c0-1.44-1.555-2.343-2.805-1.628L12 11.029v-2.34c0-1.44-1.555-2.343-2.805-1.628l-7.108 4.061c-1.26.72-1.26 2.536 0 3.256l7.108 4.061Z" />
+              </svg>
+            </div>
+            <div @click="togglePlay">
+              <svg v-if="isPlaying" xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24"
+                fill="currentColor" class="size-6">
+                <path fill-rule="evenodd"
+                  d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z"
+                  clip-rule="evenodd" />
+              </svg>
+              <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" viewBox="0 0 24 24" fill="currentColor"
+                class="size-6">
+                <path fill-rule="evenodd"
+                  d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z"
+                  clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div @click="nextSong">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                <path
+                  d="M5.055 7.06C3.805 6.347 2.25 7.25 2.25 8.69v8.122c0 1.44 1.555 2.343 2.805 1.628L12 14.471v2.34c0 1.44 1.555 2.343 2.805 1.628l7.108-4.061c1.26-.72 1.26-2.536 0-3.256l-7.108-4.061C13.555 6.346 12 7.249 12 8.689v2.34L5.055 7.061Z" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>
-    </ModalBox>
+    </Transition>
 
   </div>
 </template>
@@ -703,6 +711,49 @@ const handChangeModal = () => { //关闭
   isShowModal.value = false;
 };
 
+const lyricsLayerRef = ref(null); // 歌词层根节点
+
+// 面板背景：沿用封面图铺底 + 深色渐变遮罩（方案 A）
+const lyricsPanelStyle = computed(() => {
+  const picture = currentSong.value?.picture;
+  return picture ? { backgroundImage: `url(${picture})` } : {};
+});
+
+// 打开歌词框时锁定背景滚动：只拦截面板外的滚轮/触摸，不改 body 布局，避免页面跳顶与导航回弹
+const blockOutsideScroll = (e) => {
+  if (!isShowModal.value) return;
+  const target = e.target;
+  // 放行歌词滚动区自身的滚动
+  if (target instanceof Element && target.closest('.lyrics-wrapper')) return;
+  e.preventDefault();
+};
+
+const handleLyricsKeydown = (e) => {
+  if (e.key === 'Escape' && isShowModal.value) handChangeModal();
+};
+
+const lockBackgroundScroll = () => {
+  window.addEventListener('wheel', blockOutsideScroll, { passive: false, capture: true });
+  window.addEventListener('touchmove', blockOutsideScroll, { passive: false, capture: true });
+  window.addEventListener('keydown', handleLyricsKeydown);
+};
+
+const unlockBackgroundScroll = () => {
+  window.removeEventListener('wheel', blockOutsideScroll, { capture: true });
+  window.removeEventListener('touchmove', blockOutsideScroll, { capture: true });
+  window.removeEventListener('keydown', handleLyricsKeydown);
+};
+
+watch(isShowModal, (visible) => {
+  if (visible) {
+    lockBackgroundScroll();
+  } else {
+    unlockBackgroundScroll();
+  }
+});
+
+onUnmounted(unlockBackgroundScroll);
+
 const parseLRC = (lrcText) => { // LRC解析器
   const lyrics = [];
   const lines = lrcText.split("\n");
@@ -835,6 +886,14 @@ watch(currentLyricIndex, (newIndex) => { // 修改歌词索引监听
   setTimeout(() => {
     scrollToLyric(newIndex)
   }, 100)
+})
+
+// 歌词层用 v-if 渲染，每次打开都是新 DOM，需重新定位到当前行（动画结束后再校正一次）
+watch(isShowModal, (visible) => {
+  if (!visible) return
+
+  nextTick(() => scrollToLyric(currentLyricIndex.value))
+  setTimeout(() => scrollToLyric(currentLyricIndex.value), 320)
 })
 
 watch(currentTime, (newTime) => { // 歌词同步检测
@@ -1025,7 +1084,7 @@ onUnmounted(() => {
       box-sizing: border-box;
       flex-shrink: 0;
       position: absolute;
-      top: 1rem;
+      top: 1.5rem;
       z-index: 1;
 
       .result-count {
@@ -1457,31 +1516,106 @@ onUnmounted(() => {
   }
 }
 
-// 歌词弹框：ModalBox 的滚动层下沉到 .modal-body 后，其无 padding 的边界会裁掉
-// .album-pic 的 -1rem 负偏移；此处用 padding 预留 1rem 缓冲、负 margin 抵消回原视觉位置
-.lyrics-modal {
-  :deep(.modal-body) {
-    padding: 1rem 0 0 1rem;
-    margin: -1rem 0 0 -1rem;
-  }
+// ═══════ 歌词弹框（方案 A：封面铺底 + 毛玻璃歌词卡，脱离 ModalBox 自绘） ═══════
+.lyrics-layer {
+  // 局部配色变量：light 为默认值，dark 由后文 [data-theme='dark'] 覆盖
+  --ly-layer-mask: rgba(var(--highlight-rgb), 0.5);
+
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background-color: var(--ly-layer-mask);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.player-controls {
-  background-size: cover;
-  border-radius: 0.5rem;
-  gap: 1rem;
-  position: relative;
-  background-image: linear-gradient(180deg, var(--deco-dark) 30%, var(--deco-dark) 100%);
+[data-theme='dark'] .lyrics-layer {
+  --ly-layer-mask: rgba(var(--mask-rgb), 0.55);
+}
 
-  // 专辑图片
+.lyrics-panel {
+  position: relative;
+  isolation: isolate;
+  width: min(40rem, 100%);
+  padding: 0.875rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  // 局部配色变量：A 方案 light 为默认值，dark 由后文 [data-theme='dark'] .lyrics-panel 覆盖
+  // 雾化渐变（遮罩底图，保证歌词可读）
+  --ly-veil-1: rgba(var(--highlight-rgb), 0.34);
+  --ly-veil-2: rgba(var(--highlight-rgb), 0.86);
+  --ly-veil-3: rgba(var(--highlight-rgb), 0.96);
+  // 顶部高光线
+  --ly-topline: rgba(var(--mask-rgb), 0.12);
+  // 文字
+  --ly-title: var(--text-color);
+  --ly-sub: var(--text-sec-color);
+  --ly-sub-opacity: 1;
+  --ly-title-shadow: none;
+  // 歌词玻璃卡
+  --ly-card-bg-1: rgba(var(--highlight-rgb), 0.78);
+  --ly-card-bg-2: rgba(var(--highlight-rgb), 0.5);
+  --ly-card-border: rgba(var(--mask-rgb), 0.1);
+  --ly-card-inset: rgba(var(--highlight-rgb), 0.9);
+  --ly-card-shadow: rgba(var(--mask-rgb), 0.14);
+  // 歌词行
+  --ly-line-opacity: 0.42;
+  --ly-line-hover-opacity: 0.8;
+  --ly-line-active-shadow: none;
+  // 控制按钮
+  --ly-ctrl-bg: rgba(var(--highlight-rgb), 0.66);
+  --ly-ctrl-bg-hover: rgba(var(--highlight-rgb), 0.8);
+  --ly-ctrl-ring: rgba(var(--mask-rgb), 0.12);
+  // 面板外阴影
+  --ly-panel-shadow-1: 0 1rem 2.125rem rgba(var(--mask-rgb), 0.14);
+  --ly-panel-shadow-2: 0 0 0 1px rgba(var(--mask-rgb), 0.06);
+
+  box-shadow: var(--ly-panel-shadow-1), var(--ly-panel-shadow-2);
+  color: var(--ly-title);
+  font-family: var(--app-font-family);
+
+  // 封面之上的雾化渐变：压暗 / 提亮底图，保证歌词可读
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg,
+        var(--ly-veil-1) 0%,
+        var(--ly-veil-2) 58%,
+        var(--ly-veil-3) 100%);
+  }
+
+  // 顶部高光线
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 1.125rem auto;
+    z-index: 3;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--ly-topline), transparent);
+  }
+
+  // 歌曲信息
+  .song-info {
+    @include flexCenter(center, flex-start);
+    gap: 3rem;
+    padding: 0.25rem 0.5rem 0.75rem;
+  }
+
+  // 专辑图片：沿用原有 coverall 外框
   .album-pic {
+    position: relative;
+    flex: 0 0 auto;
     width: 6rem;
     height: 6rem;
-    position: relative;
     border-radius: 0.5rem;
-    position: absolute;
-    top: -1rem;
-    left: -1rem;
 
     &::before {
       content: '';
@@ -1492,83 +1626,261 @@ onUnmounted(() => {
       height: 110%;
       background-image: url('@/assets/icon/treasure/coverall.png');
       background-position: 0 -845px;
-
     }
 
     img {
+      position: relative;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      border-radius: 0.5rem;
       z-index: 1;
     }
-  }
 
-  .controls {
-    @include flexCenter(row, center);
-    gap: 2rem;
-    padding: 0.5rem;
-    box-shadow: 0 1px 10px rgba(var(--highlight-rgb), .2);
-    background-color: rgba(var(--mask-rgb), 0.3);
-    background-color: red;
+    // 中心唱片圆：外圈黑胶质感 + 中心轴孔，播放时旋转
+    .disc {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      z-index: 2;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(var(--mask-rgb), 0.92) 0 16%, transparent 17%),
+        repeating-conic-gradient(from 0deg,
+          rgba(var(--highlight-rgb), 0.16) 0deg 4deg,
+          rgba(var(--highlight-rgb), 0.02) 4deg 12deg),
+        radial-gradient(circle at 34% 28%, rgba(var(--highlight-rgb), 0.34), rgba(var(--mask-rgb), 0.78) 62%);
+      box-shadow: inset 0 0 0 1px rgba(var(--highlight-rgb), 0.26), 0 0.25rem 0.875rem rgba(var(--mask-rgb), 0.5);
+      animation: albumDiscSpin 9s linear infinite;
+      animation-play-state: paused;
+    }
 
-    &>div {
-      min-width: 30px;
-      cursor: pointer;
-      color: var(--text-on-dark);
-
-      img {
-        width: 0.8rem;
-      }
+    &.playing .disc {
+      animation-play-state: running;
     }
   }
 
+  @keyframes albumDiscSpin {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+      transform: translate(-50%, -50%) rotate(360deg);
+    }
+  }
+
+  // 歌名 / 歌手
+  .song-meta {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    .song-name {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-shadow: var(--ly-title-shadow);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      margin: 0.25rem 0 0;
+      font-size: 0.75rem;
+      color: var(--ly-sub);
+      opacity: var(--ly-sub-opacity);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // 歌词玻璃卡
   .lyrics-container {
-    height: 16rem;
-    min-height: 16rem;
-    width: 40vw;
-    min-width: 20rem;
-    scrollbar-width: none;
-    overflow-y: auto;
-    @include flexCenter(center, center);
-    font-family: var(--app-font-family);
+    height: 14.5rem;
+    border-radius: 1.125rem;
+    padding: 0.5rem 0;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(var(--highlight-rgb), 0.12), rgba(var(--highlight-rgb), 0.04));
+    border: 1px solid rgba(var(--highlight-rgb), 0.14);
+    box-shadow: inset 0 1px 0 rgba(var(--highlight-rgb), 0.22), 0 1rem 2.5rem rgba(var(--mask-rgb), 0.28);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
 
     .lyrics-wrapper {
       height: 100%;
-      width: 100%;
-      max-height: 16rem;
-      text-align: center;
       overflow-y: auto;
       overscroll-behavior: contain;
-      background-color: rgba(var(--mask-rgb), 0.3);
-      background-color: rebeccapurple;
-      padding: 0.5rem 0;
+      text-align: center;
+      padding: 1rem 0;
+      scrollbar-width: none;
+      mask-image: linear-gradient(to bottom, transparent 0, rgba(var(--mask-rgb), 1) 14%, rgba(var(--mask-rgb), 1) 86%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(var(--mask-rgb), 1) 14%, rgba(var(--mask-rgb), 1) 86%, transparent 100%);
 
-      /* IE 10+ */
       &::-webkit-scrollbar {
         display: none;
-        /* Chrome/Safari/Edge */
+      }
+    }
+
+    .lyric-line {
+      position: relative;
+      padding: 0.5625rem 0.875rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: var(--ly-title);
+      cursor: pointer;
+      opacity: var(--ly-line-opacity);
+      transition: all 0.28s ease;
+
+      &:hover {
+        opacity: var(--ly-line-hover-opacity);
       }
 
-      .lyric-line {
-        font-size: 0.9rem;
-        color: var(--text-on-dark);
-        padding: 0.5rem 0.2rem;
-        transition: all 0.3s ease;
-        line-height: 24px;
+      &.active {
+        opacity: 1;
+        font-weight: 600;
+        font-size: 0.96875rem;
+        text-shadow: var(--ly-line-active-shadow);
 
-        &.active {
-          color: var(--primary-hover);
-          font-size: 0.9rem;
-          font-weight: bold;
-          transform: scale(1.05);
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 3px;
+          height: 1.125rem;
+          border-radius: 3px;
+          background: linear-gradient(180deg, var(--primary-color), var(--primary-hover));
+          box-shadow: 0 0 0.5rem rgba(var(--primary-color-rgb), 0.55);
         }
       }
+    }
 
-      .no-lyrics {
-        color: rgba(var(--highlight-rgb), 0.5);
-        font-style: italic;
-        padding: 2rem;
+    .no-lyrics {
+      padding: 2rem;
+      font-style: italic;
+      opacity: 0.5;
+    }
+  }
+
+  // 控制按钮：沿用现有图标
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.375rem;
+    padding: 0.75rem 0 0.25rem;
+
+    >div {
+      display: grid;
+      place-items: center;
+      width: 2.125rem;
+      height: 2.125rem;
+      border-radius: 50%;
+      cursor: pointer;
+      background-color: var(--ly-ctrl-bg);
+      box-shadow: inset 0 0 0 1px var(--ly-ctrl-ring);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+
+      &:hover {
+        background-color: var(--ly-ctrl-bg-hover);
+        transform: translateY(-1px);
       }
+
+      // 播放 / 暂停
+      &:nth-child(2) {
+        width: 2.75rem;
+        height: 2.75rem;
+        background: linear-gradient(140deg, var(--primary-color), var(--primary-hover));
+        box-shadow: 0 0.625rem 1.375rem rgba(var(--primary-color-rgb), 0.38);
+      }
+
+      svg {
+        display: block;
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+    }
+  }
+}
+
+// 深色主题：覆盖局部配色变量，保持原有深色观感
+[data-theme='dark'] .lyrics-panel {
+  --ly-veil-1: rgba(var(--mask-rgb), 0.42);
+  --ly-veil-2: rgba(var(--mask-rgb), 0.82);
+  --ly-veil-3: rgba(var(--mask-rgb), 0.94);
+  --ly-topline: rgba(var(--highlight-rgb), 0.7);
+  --ly-title: var(--text-on-dark);
+  --ly-sub: var(--text-on-dark);
+  --ly-sub-opacity: 0.62;
+  --ly-title-shadow: 0 1px 6px rgba(var(--mask-rgb), 0.6);
+  --ly-card-bg-1: rgba(var(--highlight-rgb), 0.12);
+  --ly-card-bg-2: rgba(var(--highlight-rgb), 0.04);
+  --ly-card-border: rgba(var(--highlight-rgb), 0.14);
+  --ly-card-inset: rgba(var(--highlight-rgb), 0.22);
+  --ly-card-shadow: rgba(var(--mask-rgb), 0.28);
+  --ly-line-opacity: 0.38;
+  --ly-line-hover-opacity: 0.8;
+  --ly-line-active-shadow: 0 0 1.125rem rgba(var(--primary-color-rgb), 0.55);
+  --ly-ctrl-bg: rgba(var(--highlight-rgb), 0.1);
+  --ly-ctrl-bg-hover: rgba(var(--highlight-rgb), 0.2);
+  --ly-ctrl-ring: transparent;
+  --ly-panel-shadow-1: 0 1.5rem 3.75rem rgba(var(--mask-rgb), 0.5);
+  --ly-panel-shadow-2: 0 0 0 1px rgba(var(--mask-rgb), 0);
+}
+
+// 入场 / 退场
+.lyrics-fade-enter-active,
+.lyrics-fade-leave-active {
+  transition: opacity 0.26s ease;
+
+  .lyrics-panel {
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+.lyrics-fade-enter-from,
+.lyrics-fade-leave-to {
+  opacity: 0;
+}
+
+.lyrics-fade-enter-from .lyrics-panel {
+  transform: translateY(1.5rem) scale(0.96);
+}
+
+.lyrics-fade-leave-to .lyrics-panel {
+  transform: translateY(0.75rem) scale(0.98);
+}
+
+// 小屏 / 矮屏兜底
+@media (max-height: 760px) {
+  .lyrics-panel {
+    .lyrics-container {
+      height: 11rem;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .lyrics-layer {
+    padding: 0.75rem;
+  }
+
+  .lyrics-panel {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 1.25rem;
+
+    .song-info .album-pic {
+      width: 4.5rem;
+      height: 4.5rem;
     }
   }
 }

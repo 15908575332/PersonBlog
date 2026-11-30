@@ -4,7 +4,7 @@
         <div class="backPhoto" :style="currentPageBackground"></div>
 
         <!-- 图形验证码弹窗：登录/注册共用，答案由后端校验，前端只回传 captchaId + captchaCode -->
-        <ModalBox :isVisible="isShowModal" @close="handChangeModal" :animationType="selectedAnimation">
+        <ModalBox :isVisible="isShowModal" @close="handChangeModal" :animationType="selectedAnimation" width="auto">
             <Captcha :title="captchaTitle" :onSuccess="onCaptchaSuccess" :onCancel="onCaptchaCancel" />
         </ModalBox>
 
@@ -493,8 +493,8 @@ $btn-h: 2.25rem;
     width: $card-w;
     height: $card-h;
     background: $c-bg;
-    border: 0.1rem solid $c-accent;
-    box-shadow: 0 0 1.25rem $c-accent;
+    //border: 0.1rem solid $c-accent;
+    box-shadow: 0 0 0.55rem $c-accent;
     overflow: hidden;
 
     /* 斜切曲面 1：登录态斜压在右半区，注册态转正填补中缝 */

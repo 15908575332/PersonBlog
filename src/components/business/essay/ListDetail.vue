@@ -1,9 +1,8 @@
 <template>
     <div class="body">
-        <ModalBox :isVisible="showModal" @close="handClose" class="modal__box">
+        <ModalBox :isVisible="showModal" @close="handClose" width="45vw" maxHeight="60vh" class="modal__box">
             <div class="fancy-copyright">
                 <div class="copyright-header">
-                    <span class="icon">📋</span>
                     <h3>版权声明</h3>
                 </div>
 
@@ -56,11 +55,6 @@
                         </p>
                         <p>无需另行通知。</p>
                     </div>
-                </div>
-
-                <div class="copyright-seal">
-                    <div class="seal-icon">🔒</div>
-                    <div class="seal-text">已加密保护</div>
                 </div>
             </div>
         </ModalBox>
@@ -2176,24 +2170,8 @@ onMounted(async () => {
     font-family: var(--app-font-family);
 
     .fancy-copyright {
-        background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-surface-alt) 100%);
-        border: 2px solid var(--border-solid);
-        border-radius: 12px;
-        padding: 25px;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 4px 20px rgba(var(--mask-rgb), 0.08);
+        padding-top: 25px;
         overflow-y: auto;
-    }
-
-    .fancy-copyright:before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, var(--primary-color), var(--deco-dark-2), var(--deco-danger));
     }
 
     .copyright-header {
@@ -2201,19 +2179,16 @@ onMounted(async () => {
         margin-bottom: 25px;
         padding-bottom: 15px;
         border-bottom: 2px dashed var(--border-solid);
+
+        h3 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
     }
 
-    .copyright-header .icon {
-        font-size: 28px;
-        margin-right: 15px;
-    }
 
-    .copyright-header h3 {
-        margin: 0;
-        color: var(--text-color);
-        font-size: 22px;
-        font-weight: 600;
-    }
 
     .copyright-item {
         display: flex;
@@ -2221,32 +2196,10 @@ onMounted(async () => {
         background: var(--bg-surface);
         border-radius: 8px;
         padding: 15px;
-        // border-left: 4px solid var(--primary-hover);
         box-shadow: 0 2px 8px rgba(var(--mask-rgb), 0.04);
         transition:
             transform 0.3s,
             border-left-color 0.3s ease;
-    }
-
-    .copyright-item:hover {
-        transform: translateY(5px);
-        border-left-color: var(--deco-danger);
-
-        &:nth-child(2) {
-            border-left-color: var(--deco-success);
-        }
-
-        &:nth-child(3) {
-            border-left-color: var(--deco-warning);
-        }
-
-        &:nth-child(4) {
-            border-left-color: var(--deco-primary);
-        }
-
-        &:nth-child(5) {
-            border-left-color: var(--deco-dark-2);
-        }
     }
 
     .item-icon {
@@ -2294,13 +2247,6 @@ onMounted(async () => {
         font-weight: bold;
         font-size: 16px;
         margin-left: 5px;
-    }
-
-    .copyright-seal {
-        text-align: center;
-        margin-top: 25px;
-        padding-top: 20px;
-        border-top: 1px dashed var(--border-solid);
     }
 
     .seal-icon {

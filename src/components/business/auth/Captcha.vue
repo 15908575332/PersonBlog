@@ -83,9 +83,7 @@ onMounted(refreshCaptcha);
 <style scoped lang="scss">
 .captcha-container {
     padding: 20px;
-    background: var(--bg-surface);
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(var(--mask-rgb), 0.15);
     min-height: 25vh;
     min-width: 30vw;
     @include flexCenter(column, flex-start);
