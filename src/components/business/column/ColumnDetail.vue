@@ -131,6 +131,7 @@ onMounted(() => {
             font-size: 1.4rem;
             font-weight: bold;
             padding: 4rem 0 1rem 2rem;
+            @include text-color(text-color);
         }
 
         // 每个目录项

@@ -55,7 +55,7 @@
   width: calc(100% - 36px);
   z-index: 1000;
   @include flexCenter(center, center);
-  @include background("card-background");
+  @include background("nav-color-rgb");
   border: 1px solid var(--bg-card-glass);
   border-radius: 0.5rem;
 

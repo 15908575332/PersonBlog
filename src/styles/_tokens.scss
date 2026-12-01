@@ -87,6 +87,9 @@
     --bg-tag: rgba(var(--mask-rgb), 0.08);
     --bg-overlay: rgba(var(--mask-rgb), 0.85);
 
+    //导航栏
+    --nav-color-rgb: rgb(255, 255, 255, 0.4);
+
     // 边框
     --border-subtle: rgba(var(--mask-rgb), 0.06);
     --border-default: rgba(var(--mask-rgb), 0.12);
@@ -138,6 +141,9 @@
     --bg-card-glass: rgba(var(--bg-card-glass-rgb), 0.82);
     --bg-tag: rgba(var(--highlight-rgb), 0.12);
     --bg-overlay: rgba(var(--mask-rgb), 0.85);
+
+    //导航栏
+    --nav-color-rgb: rgb(51, 51, 51, 0.4);
 
     // 边框
     --border-subtle: rgba(var(--highlight-rgb), 0.06);

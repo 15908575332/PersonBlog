@@ -442,8 +442,9 @@ onUnmounted(() => {
                         color: rgba(var(--mask-rgb), 1);
                     }
 
-                    .ant-typography {
-                        color: var(--text-color);
+                    .ant-typography,
+                    h5 {
+                        @include text-color(text-color);
                     }
 
                     p {
@@ -473,9 +474,6 @@ onUnmounted(() => {
                 display: grid;
                 place-content: center;
                 color: hsl(var(--h) var(--s) var(--l) / .7);
-                // text-shadow:
-                //     0.03em 0.03em #fff5,
-                //     -0.03em -0.03em #0005;
                 cursor: pointer;
                 transition: 0.1s ease;
                 padding: 0.2rem 0.3rem;
@@ -485,7 +483,6 @@ onUnmounted(() => {
                     inset: 0;
                     top: 0.5em;
                     position: absolute;
-
                     background-image:
                         linear-gradient(105deg,
                             transparent 20%,
