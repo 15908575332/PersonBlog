@@ -197,10 +197,10 @@ import scrollMessage from "@/components/business/essay/ScrollMessage.vue";
 import TagCard from "@/components/business/essay/TagCard.vue";
 import { useAuthStore } from "@/stores/auth";
 import { useMainStore } from "@/stores/maincontent";
+import articleApi from "@/api/modules/article";
 import dayjs from "dayjs";
 import axios from "axios";
 import { API_ORIGIN } from "@/api/base";
-import { debounce } from "@/utils/debounce"; // 导入防抖函数
 const mainStore = useMainStore();
 const authStore = useAuthStore();
 
@@ -240,11 +240,21 @@ const initializeData = async () => {
 /** ------------------------ 获取所有内容，根据分类id分别存储 ------------------------ */
 const dataContent = ref({});
 const getContentData = async () => {
-  await Promise.all(navData.value.map(async (category) => {
+  // 各分类并发直接请求接口，按分类组装，互不干扰
+  const results = await Promise.all(navData.value.map(async (category) => {
     const categoryId = category.category_id;
-    await mainStore.fetchMainContent(categoryId, authStore.user.userId);
-    dataContent.value[categoryId] = mainStore.contentData; // 按分类ID存储数据
+    try {
+      const data = await articleApi.getArticleInfo(categoryId, authStore.user.userId);
+      return [categoryId, data?.result ?? []];
+    } catch (error) {
+      // 该分类没有文章时后端返回 404，按空列表处理
+      if (error?.response?.status !== 404) {
+        console.error(`获取分类 ${categoryId} 的文章失败:`, error);
+      }
+      return [categoryId, []];
+    }
   }));
+  dataContent.value = Object.fromEntries(results);
 }
 
 /** ------------------------ 从文章数据中提取所有不重复标签 ------------------------ */
@@ -273,7 +283,6 @@ const getScrollMessageData = async () => {
     }));
   } catch (error) {
     console.error('获取留言失败', error);
-    message.error('留言加载失败');
   }
 };
 
@@ -1136,11 +1145,6 @@ $contentWidth: 65rem; // 内容宽度
                       }
                     }
                   }
-                }
-
-                &:hover {
-                  // 原 hover 阴影已被 edge-glow 动画接管，改为轻微上浮
-                  transform: translateY(-3px);
                 }
 
                 [data-theme='light'] & {

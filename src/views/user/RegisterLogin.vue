@@ -256,7 +256,7 @@ const handleRegisterAfterCaptcha = async () => {
             userName: registerData.value.userName,
             userEmail: registerData.value.userEmail,
             userPassword: registerData.value.userPassword,
-            avatar_url: '/src/assets/img/shared/profile_picture/' + profileName + '.png',
+            avatar_url: 'https://picsum.photos/seed/pb-' + profileName + '/400/400',
             ...captchaTicket.value
         });
 

@@ -49,6 +49,41 @@ export async function getArticleInfo(user_id, category_id) {
     return { result, tags };
 }
 
+// 轮播推荐：按专栏推荐标记 + 热度排序，取前 N 篇
+export async function getHotArticles(limit = 8) {
+    const parsed = Number(limit);
+    const safeLimit = Number.isInteger(parsed) && parsed > 0 ? Math.min(parsed, 50) : 8;
+    return await sqlQuery(
+        `
+            SELECT
+                a.article_id,
+                a.user_id,
+                a.category_id,
+                a.title,
+                a.preface,
+                a.master_tag,
+                a.sub_tag,
+                a.cover_image_url,
+                a.cover_video_url,
+                a.heat,
+                a.like_count,
+                a.release_time,
+                a.has_advocate,
+                u.username
+            FROM
+                articles a
+            INNER JOIN users u
+                ON u.user_id = a.user_id
+            ORDER BY
+                a.has_advocate DESC,
+                a.heat DESC,
+                a.release_time DESC
+            LIMIT ?
+        `,
+        [safeLimit]
+    );
+}
+
 // 获取文章章节（按order字段升序）
 export async function getArticleSections(id) {
     return await sqlQuery(

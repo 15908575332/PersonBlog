@@ -239,6 +239,7 @@ import { useRouter } from "vue-router"; //引入路由相关的api
 const route = useRouter(); // 实例化路由
 import { useMainStore } from "@/stores/maincontent";
 const mainStore = useMainStore();
+import articleApi from "@/api/modules/article";
 import utils from "@/utils/getAssetsFile";
 import AOS from "aos";
 import { useAuthStore } from '@/stores/auth';
@@ -353,14 +354,17 @@ const release_time_format = ((date) => {
 })
 
 /** ------------------------内容数据------------------------ */
+const contentData = ref([]); // 当前分类的文章
+const articleTags = ref([]); // 当前分类的标签
+const articleLoading = ref(false); // 当前分类是否在请求中
 const mainContent = computed(() => {
-  return mainStore.contentData || [];
+  return contentData.value || [];
 })
 const advocateItems = computed(() =>
   mainContent.value.filter(item => item.has_advocate === 1)
 )
 const tags = computed(() => {
-  return mainStore.tags;
+  return articleTags.value;
 })
 const isActive = ref(); //当前激活导航
 const currentId = ref(); //设置当前ID
@@ -370,13 +374,27 @@ const toggleMoudle = async (category_id = null, index) => {
   isActive.value = category_id;
   currentId.value = category_id;
   currentIndex.value = index;
-  await mainStore.fetchMainContent(category_id, authStore.user.userId);
+  articleLoading.value = true;
+  try {
+    const data = await articleApi.getArticleInfo(category_id, authStore.user.userId);
+    contentData.value = data?.result ?? [];
+    articleTags.value = data?.tags ?? [];
+  } catch (error) {
+    // 该分类没有文章时后端返回 404，按空列表处理，避免整块区域空白
+    contentData.value = [];
+    articleTags.value = [];
+    if (error?.response?.status !== 404) {
+      console.error("获取分类文章失败:", error);
+    }
+  } finally {
+    articleLoading.value = false;
+  }
   onClickHandler(1);
 };
 const
   playButtonReview = ref(false), // 用于控制图片加载状态
   onLoad = () => {
-    if (!mainStore.loading) {
+    if (!articleLoading.value) {
       // 图片加载完成后执行的逻辑
       playButtonReview.value = true;
     }

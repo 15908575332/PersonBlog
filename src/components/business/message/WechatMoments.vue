@@ -94,12 +94,12 @@ const menuItems = ref([
         bgClass: 5,
         link: "#content-1",
         title: "Home",
-        image: "src/assets/img/shared/public-3.png",
+        image: "https://picsum.photos/seed/pb3/1920/1080",
         contentIndex: 0,
     },
     {
         bgClass: 6,
-        image: "src/assets/img/shared/public-4.png",
+        image: "https://picsum.photos/seed/pb4/1920/1080",
         link: "#content-2",
         title: "Beach",
         desc: "Lift your spirits",
@@ -108,7 +108,7 @@ const menuItems = ref([
     },
     {
         bgClass: 7,
-        image: "src/assets/img/shared/public-5.png",
+        image: "https://picsum.photos/seed/pb5/1920/1080",
         link: "#content-3",
         title: "Desert",
         desc: "Find yourself",
@@ -117,7 +117,7 @@ const menuItems = ref([
     },
     {
         bgClass: 8,
-        image: "src/assets/img/shared/public-6.png",
+        image: "https://picsum.photos/seed/pb6/1920/1080",
         link: "#content-4",
         title: "Ocean",
         desc: "Uncover beauty",
@@ -126,7 +126,7 @@ const menuItems = ref([
     },
     {
         bgClass: 9,
-        image: "src/assets/img/shared/public-7.png",
+        image: "https://picsum.photos/seed/pb7/1920/1080",
         link: "#content-5",
         title: "Jungle",
         desc: "Feel nature",
@@ -135,7 +135,7 @@ const menuItems = ref([
     },
     {
         bgClass: 10,
-        image: "src/assets/img/shared/public-8.png",
+        image: "https://picsum.photos/seed/pb8/1920/1080",
         link: "#content-6",
         title: "Mountains",
         desc: "Explore your limits",
@@ -441,27 +441,27 @@ onUnmounted(() => {
 }
 
 #content-1 {
-    background-image: url("@/assets/img/shared/public-3.png");
+    background-image: url("https://picsum.photos/seed/pb3/1920/1080");
 }
 
 #content-2 {
-    background-image: url("@/assets/img/shared/public-4.png");
+    background-image: url("https://picsum.photos/seed/pb4/1920/1080");
 }
 
 #content-3 {
-    background-image: url("@/assets/img/shared/public-5.png");
+    background-image: url("https://picsum.photos/seed/pb5/1920/1080");
 }
 
 #content-4 {
-    background-image: url("@/assets/img/shared/public-6.png");
+    background-image: url("https://picsum.photos/seed/pb6/1920/1080");
 }
 
 #content-5 {
-    background-image: url("@/assets/img/shared/public-7.png");
+    background-image: url("https://picsum.photos/seed/pb7/1920/1080");
 }
 
 #content-6 {
-    background-image: url("@/assets/img/shared/public-8.png");
+    background-image: url("https://picsum.photos/seed/pb8/1920/1080");
 }
 
 //当前激活内容

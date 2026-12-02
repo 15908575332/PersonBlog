@@ -10,7 +10,8 @@ import {
     columnData,
     columnArticles,
     columnDetail,
-    searchTag
+    searchTag,
+    hotArticles
 } from '../controllers/article.controller.js';
 
 //获取导航数据
@@ -18,6 +19,9 @@ router.get('/getNavData', navData);
 
 //  获取文章基本信息(分类下所有文章)
 router.get('/getArticleInfo', articleInfo);
+
+// 轮播推荐（按推荐标记 + 热度取前 N 篇）
+router.get('/getHotArticles', hotArticles);
 
 // 获取文章章节（按order字段升序）
 router.get('/getArticleSections', articleSections);

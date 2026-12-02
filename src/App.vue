@@ -295,7 +295,9 @@ const shouldShowGlobalBg = computed(() => {
 
 // 添加特殊路由的精确匹配不要展示背景的
 const specialNoGlobalBgPaths = [
-  '/treasureBox/favorites'
+  '/treasureBox/favorites',
+  // 纪念页自带夜幕/烟花背景，完全不使用全站主题背景层
+  '/InformalEssay/commemorate'
 ];
 
 // 最终计算属性

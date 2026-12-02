@@ -44,8 +44,36 @@ export const useAuthStore = defineStore('auth', () => {
         }
     };
 
+    // 旧版头像路径兼容：本地 profile_picture 目录已删除，缓存快照里的旧路径统一折算为外链
+    const LEGACY_AVATAR_PREFIX = '/src/assets/img/shared/profile_picture/';
+
+    const normalizeAvatarUrl = (avatarUrl: string | null | undefined, username: string): string | null => {
+        if (!avatarUrl) return avatarUrl ?? null;
+        const isLegacy = avatarUrl.startsWith(LEGACY_AVATAR_PREFIX)
+            || avatarUrl.includes('assets/img/shared/profile_picture/');
+        if (!isLegacy) return avatarUrl;
+        return `https://picsum.photos/seed/pb-avatar-${encodeURIComponent(username || 'default')}/400/400`;
+    };
+
+    // 读取本地缓存的用户快照，旧的本地头像路径就地替换并回写，避免旧快照继续 404
+    const loadCachedUser = (): UserInfo | null => {
+        const raw = localStorage.getItem('user');
+        if (!raw) return null;
+        try {
+            const cached = JSON.parse(raw) as UserInfo;
+            const fixedAvatar = normalizeAvatarUrl(cached.avatarUrl, cached.username);
+            if (fixedAvatar !== cached.avatarUrl) {
+                cached.avatarUrl = fixedAvatar;
+                localStorage.setItem('user', JSON.stringify(cached));
+            }
+            return cached;
+        } catch {
+            return null;
+        }
+    };
+
     // 从 localStorage 初始化状态
-    const user = ref<UserInfo | null>(JSON.parse(localStorage.getItem('user') || 'null'))
+    const user = ref<UserInfo | null>(loadCachedUser())
     const token = ref<string | null>(localStorage.getItem('token') || null)
     // localStorage 取出的是字符串，登录/刷新后写入的是 jwt 载荷里的数字，二者并存
     const iat = ref<string | number | null>(localStorage.getItem('iat') || null)

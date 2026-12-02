@@ -302,7 +302,7 @@ const travels = Array.from({ length: 4 }, (_, i) =>
 
 /** ------------------------ vue3-carousel-3d ------------------------ */
 const carousel_images = Array.from({ length: 5 }, (_, i) => //图片地址
-  utils.getAssetsFile(`img/shared/public-${i + 45}.png`)
+  `https://picsum.photos/seed/pb${i + 45}/1920/1080`
 );
 
 // 更新当前页面索引

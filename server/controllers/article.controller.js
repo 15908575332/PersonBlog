@@ -8,7 +8,8 @@ import {
     getColumnData,
     getColumnArticles,
     getColumnDetail,
-    searchTags
+    searchTags,
+    getHotArticles
 } from '../services/article.service.js';
 
 //获取导航数据
@@ -49,6 +50,21 @@ export async function articleInfo(req, res) {
         });
     } catch (error) {
         console.error('获取文章信息失败:', error);
+        res.status(500).json({ message: '服务器内部错误' });
+    }
+}
+
+// 轮播推荐（按推荐标记 + 热度取前 N 篇）
+export async function hotArticles(req, res) {
+    try {
+        const result = await getHotArticles(req.query.limit ?? 8);
+        res.status(200).json({
+            code: 200,
+            message: '获取推荐文章成功',
+            result
+        });
+    } catch (error) {
+        console.error('获取推荐文章失败:', error);
         res.status(500).json({ message: '服务器内部错误' });
     }
 }

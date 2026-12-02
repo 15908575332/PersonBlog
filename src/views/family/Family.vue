@@ -57,7 +57,7 @@
               </span>
             </div>
             <div class="portrait__ring">
-              <img src="@/assets/img/shared/profile_picture/10025.png" alt="Author" />
+              <img src="https://picsum.photos/seed/pb10025/400/400" alt="Author" />
             </div>
             <span class="portrait__name">Author</span>
           </div>
@@ -73,7 +73,7 @@
               </span>
             </div>
             <div class="portrait__ring">
-              <img src="@/assets/img/shared/profile_picture/10024.png" alt="Abby" />
+              <img src="https://picsum.photos/seed/pb10024/400/400" alt="Abby" />
             </div>
             <span class="portrait__name">Abby</span>
           </div>
@@ -584,9 +584,9 @@ const galleryImages = [
   { src: utils.getAssetsFile("img/family/loveWeiYan.jpg"), rotate: "-3deg", delay: "0s" },
   { src: utils.getAssetsFile("img/family/lovePhoto.jpg"), rotate: "2deg", delay: "0.1s" },
   { src: utils.getAssetsFile("img/family/loveMessage.jpg"), rotate: "-1deg", delay: "0.2s" },
-  { src: utils.getAssetsFile("img/shared/profile_picture/10055.png"), rotate: "2.5deg", delay: "0.15s" },
-  { src: utils.getAssetsFile("img/shared/profile_picture/10008.png"), rotate: "-2deg", delay: "0.25s" },
-  { src: utils.getAssetsFile("img/shared/profile_picture/10009.png"), rotate: "1deg", delay: "0.05s" },
+  { src: "https://picsum.photos/seed/pb10055/400/400", rotate: "2.5deg", delay: "0.15s" },
+  { src: "https://picsum.photos/seed/pb10008/400/400", rotate: "-2deg", delay: "0.25s" },
+  { src: "https://picsum.photos/seed/pb10009/400/400", rotate: "1deg", delay: "0.05s" },
 ]
 
 // === Blessings ===

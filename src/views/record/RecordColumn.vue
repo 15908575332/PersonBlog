@@ -5,130 +5,224 @@
             <Navigation></Navigation>
         </div>
         <div class="category__content">
-            <!-- carousel -->
-            <div class="carousel">
-                <div class="specific__content">
-                    <carousel-3d :disable3d="true" :width="1200" :height="662" :autoplay="true" :autoplayTimeout="5000"
-                        :display="true">
-                        <slide v-for="(item, index) in spliceData" :key="index" :index="index">
-                            <a class="image">
-                                <a-badge-ribbon color="var(--deco-danger)" text="推荐"></a-badge-ribbon>
-                                <LazyImage :src="item.cover_image_url" alt="Image" />
-                                <div class="item__count">
-                                    <h1>{{ item.title }}</h1>
-                                    <ul>
-                                        <li>
-                                            <img src="@/assets/icon/record/recordList/countCat-icon.svg" alt="cat">
-                                            <span>{{ item.heat }}</span>
-                                        </li>
-                                        <li>
-                                            <img src="@/assets/icon/record/recordList/like.svg" alt="message">
-                                            <span>{{ item.like_count }}</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </a>
-                        </slide>
-                    </carousel-3d>
+            <!-- 左：书脊（竖排标题 + 站点计数） -->
+            <aside class="spine">
+                <div class="spine__title">
+                    <em>专栏</em>
+                    <span>记录</span>
                 </div>
-            </div>
-            <section>
-                <div class="menu">
-                    <div class="flex__layout">
-                        <img src="@/assets/icon/record/recordList/specialColumn-icon.svg" alt=" img">
+                <div class="spine__stats">
+                    <div class="spine__stat">
+                        <b>{{ specialColumn.length }}</b>
                         <span>专栏</span>
                     </div>
-                    <div class="flex__layout">
-                        <img src="@/assets/icon/record/recordList/orange-icon.svg" alt="img">
+                    <div class="spine__stat">
+                        <b>{{ tagTotal }}</b>
+                        <span>标签</span>
                     </div>
                 </div>
-                <div class="content__container" v-for="module in specialColumn" :key="module.category_id"
-                    data-aos="fade-left">
-                    <div class="content__container__title">
-                        <h1>{{ module.nav_btn_title }}</h1>
+                <div class="spine__mark">COLUMN / RECORD</div>
+            </aside>
+            <!-- 中：轮播 + 专栏列表 -->
+            <div class="main__column">
+                <!-- carousel -->
+                <div class="carousel">
+                    <div class="specific__content">
+                        <!-- 数据就绪后再挂载：carousel-3d 在 total=0 时 mounted 会把 currentIndex 算成 -1，
+                             导致所有 slide 停留在 opacity:0/visibility:hidden，直到 autoplay 5s 才恢复 -->
+                        <carousel-3d v-if="spliceData.length" :disable3d="true" :width="1180" :height="651"
+                            :autoplay="true" :autoplayTimeout="5000" :display="true">
+                            <slide v-for="(item, index) in spliceData" :key="index" :index="index">
+                                <a class="image">
+                                    <a-badge-ribbon color="var(--deco-danger)" text="推荐"></a-badge-ribbon>
+                                    <LazyImage :src="item.cover_image_url" alt="Image" />
+                                    <div class="item__count">
+                                        <h1>{{ item.title }}</h1>
+                                        <ul>
+                                            <li>
+                                                <img src="@/assets/icon/record/recordList/countCat-icon.svg" alt="cat">
+                                                <span>{{ item.heat }}</span>
+                                            </li>
+                                            <li>
+                                                <img src="@/assets/icon/record/recordList/like.svg" alt="message">
+                                                <span>{{ item.like_count }}</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </slide>
+                        </carousel-3d>
                     </div>
-                    <div class="content__container__list">
-                        <div class="content__items" v-for="(tag, index) in module.tags" :key="tag.master_tag"
-                            @click="gotoClomunDetail(tag.master_tag, module.category_id)">
-                            <img :src="utils.getAssetsFile(`img/shared/public-${tag.randomNumber}.png`)"
-                                :alt="tag.randomNumber">
-                            {{ tag.randomNumber }}
-                            <div class="text">
-                                <h1 class="count" :style="`--btn-color: ${assistanceColorByIndex(index)};`">
-                                    {{ tag.tag_count }}</h1>
-                                <h2 class="intrduce">{{ tag.master_tag }}</h2>
+                </div>
+                <section>
+                    <div class="menu">
+                        <div class="flex__layout">
+                            <img src="@/assets/icon/record/recordList/specialColumn-icon.svg" alt=" img">
+                            <span>专栏</span>
+                        </div>
+                        <div class="flex__layout">
+                            <img src="@/assets/icon/record/recordList/orange-icon.svg" alt="img">
+                        </div>
+                    </div>
+                    <div class="content__container" v-for="module in specialColumn" :key="module.category_id"
+                        data-aos="fade-left">
+                        <div class="content__container__title">
+                            <h1>{{ module.nav_btn_title }}</h1>
+                        </div>
+                        <div class="content__container__list">
+                            <div class="content__items" v-for="(tag, index) in module.tags" :key="tag.master_tag"
+                                @click="gotoClomunDetail(tag.master_tag, module.category_id)">
+                                <img :src="`https://picsum.photos/seed/pb${tag.coverIndex}/1920/1080`"
+                                    :alt="tag.coverIndex">
+                                {{ tag.coverIndex }}
+                                <div class="text">
+                                    <h1 class="count" :style="`--btn-color: ${assistanceColorByIndex(index)};`">
+                                        {{ tag.tag_count }}</h1>
+                                    <h2 class="intrduce">{{ tag.master_tag }}</h2>
+                                </div>
                             </div>
                         </div>
                     </div>
+                </section>
+            </div>
+            <!-- 右：信息栏（热门推荐 + 标签分布） -->
+            <aside class="rail">
+                <div class="rail__block">
+                    <div class="rail__head">
+                        <span>热门推荐</span>
+                        <i>TOP {{ railRecents.length }}</i>
+                    </div>
+                    <ul class="rail__list">
+                        <li v-for="(item, index) in railRecents" :key="index">
+                            <span class="rail__index">{{ String(index + 1).padStart(2, '0') }}</span>
+                            <p>{{ item.title }}</p>
+                            <i>{{ item.heat }}</i>
+                        </li>
+                    </ul>
                 </div>
-            </section>
+                <div class="rail__block">
+                    <div class="rail__head">
+                        <span>标签分布</span>
+                        <i>TOP {{ tagRank.length }}</i>
+                    </div>
+                    <ul class="rail__tags">
+                        <li v-for="tag in tagRank" :key="tag.name" :style="`--w: ${tag.percent};`">
+                            <span>{{ tag.name }}</span>
+                            <b>{{ tag.count }}</b>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
         </div>
     </div>
 </template>
 <script setup>
 import Navigation from '@/components/layout/NavigationMenu.vue';
-import { getCurrentInstance, ref, onMounted } from 'vue';
-const instance = getCurrentInstance();
-const $http = instance.appContext.config.globalProperties.$http;
+import { ref, computed, onMounted } from 'vue';
+import articleApi from '@/api/modules/article';
 import { useMainStore } from '@/stores/maincontent';
 const mainStore = useMainStore();
-import utils from "@/utils/getAssetsFile";
 import { useRouter } from 'vue-router';
 const router = useRouter();
-import { useAuthStore } from '@/stores/auth';
-const authStore = useAuthStore();
 import { assistanceColorByIndex } from '@/styles/palette';
 
 //标题栏
 const specialColumn = ref([]);
-//轮播数据
-const carousel = ref(JSON.parse(localStorage.getItem('mainContent')) || []);
-const spliceData = carousel.value.splice(0, 8);
+//轮播推荐数据（后端按推荐标记 + 热度取前 8 篇）
+const recommendData = ref([]);
+const spliceData = computed(() => recommendData.value.slice(0, 8));
+console.log(spliceData)
+const getRecommendArticles = async () => {
+    try {
+        const data = await articleApi.getHotArticles(8);
+        recommendData.value = data?.result ?? [];
+    } catch (error) {
+        console.error('获取轮播推荐失败:', error);
+        recommendData.value = [];
+    }
+};
 
-// 在getSpecialColumn方法中修改
+// 封面图总数：picsum 图片 seed pb1 ~ pb50
+const COVER_COUNT = 50;
+// 标签名 -> 稳定哈希，保证同一标签每次刷新命中同一张封面
+const hashTag = (name) => {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash = (hash * 31 + name.charCodeAt(i)) % 100000;
+    }
+    return hash;
+};
+// 给一组标签分配互不重复的封面序号；哈希撞位时顺延到下一个空位
+const assignCoverIndex = (tags, used) => {
+    [...tags]
+        .sort((a, b) => String(a.master_tag).localeCompare(String(b.master_tag)))
+        .forEach((tag) => {
+            let index = hashTag(String(tag.master_tag)) % COVER_COUNT;
+            for (let step = 0; step < COVER_COUNT && used.has(index); step++) {
+                index = (index + 1) % COVER_COUNT;
+            }
+            used.add(index);
+            tag.coverIndex = index + 1;
+        });
+};
+
 const getSpecialColumn = async () => {
     await mainStore.fetchNavData();
     const promises = mainStore.navData.map(async (module) => {
-        const response = await $http.get('main/getColumnData', {
-            params: {
-                category_id: module.category_id
-            }
-        });
+        try {
+            const response = await articleApi.getColumnData(module.category_id);
+            const columnData = Array.isArray(response.columnData) ? response.columnData : [];
 
-        // 处理数据时优先使用本地存储的随机数
-        response.columnData.forEach(tag => {
-            const storedNumber = localStorage.getItem(`randomNumber_${tag.master_tag}`);
-            if (storedNumber) {
-                tag.randomNumber = parseInt(storedNumber, 10);
-            } else {
-                // 生成新随机数并保存到本地存储
-                const randomNumber = Math.floor(Math.random() * 50) + 1;
-                tag.randomNumber = randomNumber;
-                localStorage.setItem(`randomNumber_${tag.master_tag}`, randomNumber.toString());
-            }
-        });
-
-        return {
-            ...module,
-            tags: response.columnData
-        };
+            return {
+                ...module,
+                tags: columnData
+            };
+        } catch (error) {
+            // 单个分类失败不拖垮整页
+            console.error(`获取分类 ${module.category_id} 的专栏数据失败:`, error);
+            return {
+                ...module,
+                tags: []
+            };
+        }
     });
-    specialColumn.value = await Promise.all(promises);
+    const result = await Promise.all(promises);
+    // 全部分类取回后统一分配：整页封面固定且互不重复
+    const used = new Set();
+    result.forEach((module) => assignCoverIndex(module.tags, used));
+    specialColumn.value = result;
 };
+//书脊：标签总数（各分类标签累加）
+const tagTotal = computed(() => specialColumn.value.reduce((sum, module) => sum + (module.tags?.length || 0), 0));
+//右栏：热门推荐取轮播数据前 4 条，不额外请求接口
+const railRecents = computed(() => spliceData.value.slice(0, 4));
+//右栏：标签分布，跨分类同名标签合并取较大值，按文章数降序取前 6，首位归一化成刻度宽度
+const tagRank = computed(() => {
+    const merged = new Map();
+    specialColumn.value.forEach((module) => {
+        (module.tags || []).forEach((tag) => {
+            const name = String(tag.master_tag);
+            const count = Number(tag.tag_count) || 0;
+            merged.set(name, Math.max(merged.get(name) ?? 0, count));
+        });
+    });
+    const sorted = [...merged.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const max = sorted.length ? sorted[0][1] : 0;
+    return sorted.map(([name, count]) => ({
+        name,
+        count,
+        percent: max ? Math.round((count / max) * 100) : 0
+    }));
+});
 //跳转详情页
 import CryptoJS from 'crypto-js';
-// import LazyImage from '@/components/base/LazyImage.vue';
 const gotoClomunDetail = (tag, category_id) => {
-    getCategoryArticles(category_id); // 获取分类下的所有文章
     router.push({
         name: 'columnDetail',
         params: {
             id: encryptTag(tag) // 传递加密后的ID
         }
     });
-}
-const getCategoryArticles = async (category_id) => {
-    await mainStore.fetchMainContent(category_id, authStore.user.userId);
 }
 //AES加密函数
 const encryptTag = (tag) => {
@@ -140,6 +234,7 @@ const encryptTag = (tag) => {
 }
 
 onMounted(() => {
+    getRecommendArticles();
     getSpecialColumn();
 });
 
@@ -149,14 +244,23 @@ onMounted(() => {
     font-family: var(--app-font-family);
     width: 100%;
     height: 100%;
-    //内容盒子宽度
-    $category_content_width: 60rem;
+    //内容盒子宽度：三栏（方案 A 书脊 11rem + 轮播 60rem + 信息栏 19rem + 间距 4rem）
+    $category_content_width: 85rem;
+    $spine_width: 11rem;
     @include flexCenter(column, center);
+    // 导航栏 fixed 在 top: 20px（高度约 3rem），内容纵向居中且总高超出视口时顶部会被上推贴住导航，
+    // 这里用 padding-top 预留「导航高度 + 与轮播卡的呼吸间距」
+    padding-top: 3rem;
 
     //内容
     .category__content {
         width: $category_content_width;
         margin: 4rem 0;
+        // 书脊 | 轮播（方案 A：原尺寸 1200×662，栏宽 60rem）| 信息栏
+        display: grid;
+        grid-template-columns: $spine_width minmax(0, 60rem) minmax(0, 19rem);
+        gap: 2rem;
+        align-items: start;
 
         .carousel {
             animation: clipDiamondIn 1s both;
@@ -165,7 +269,6 @@ onMounted(() => {
                 width: 100%;
                 transition: all 0.3s;
                 position: relative;
-                // 外观统一：照搬 B 项目 .glass.glass--liquid.footer__cta 的液态玻璃
                 border-radius: 0.5rem;
                 overflow: hidden;
                 background: rgba(255, 255, 255, 0.06);
@@ -221,6 +324,7 @@ onMounted(() => {
                 }
 
                 @keyframes specific-edge-glow-light {
+
                     0%,
                     100% {
                         box-shadow:
@@ -260,6 +364,7 @@ onMounted(() => {
                 }
 
                 @keyframes specific-float {
+
                     0%,
                     100% {
                         transform: translateY(0);
@@ -452,6 +557,244 @@ onMounted(() => {
             }
         }
 
+        // 中栏：轮播 + 专栏列表
+        .main__column {
+            min-width: 0;
+        }
+
+        // 左：书脊（方案 A：竖排标题 + 竖排副标 + 竖排计数 + 竖排英文标记）
+        .spine {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 1rem;
+            padding-top: 0.4rem;
+            padding-left: 1.2rem;
+            border-left: 1px dashed var(--border-strong);
+            animation: spineIn 0.8s ease-out both;
+
+            &__title {
+                display: flex;
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 1rem;
+
+                em {
+                    font-style: normal;
+                    font-size: 1.5rem;
+                    letter-spacing: 0.34em;
+                    color: var(--text-color);
+                    writing-mode: vertical-rl;
+                }
+
+                span {
+                    font-size: 0.92rem;
+                    letter-spacing: 0.5em;
+                    color: var(--text-muted);
+                    writing-mode: vertical-rl;
+                }
+            }
+
+            &__stats {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.9rem;
+                padding-left: 0.9rem;
+                border-left: 1px solid var(--border-default);
+            }
+
+            &__stat {
+                display: flex;
+                flex-direction: column;
+
+                b {
+                    font-size: 1.1rem;
+                    font-weight: 700;
+                    line-height: 1.1;
+                    color: var(--text-color);
+                }
+
+                span {
+                    font-size: 0.7rem;
+                    color: var(--text-muted);
+                }
+            }
+
+            &__mark {
+                font-size: 0.7rem;
+                letter-spacing: 0.18em;
+                color: var(--text-muted);
+                white-space: nowrap;
+                writing-mode: vertical-rl;
+            }
+        }
+
+        // 右：信息栏（热门推荐 + 标签分布）
+        .rail {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.6rem;
+            padding-top: 0.4rem;
+            animation: railIn 0.8s ease-out both;
+
+            &__head {
+                @include flexCenter(row, space-between);
+                align-items: baseline;
+                padding-bottom: 0.6rem;
+                border-bottom: 1px solid var(--border-default);
+
+                span {
+                    font-size: 0.95rem;
+                    font-weight: 700;
+                    color: var(--text-color);
+                }
+
+                i {
+                    font-style: normal;
+                    font-size: 0.68rem;
+                    letter-spacing: 0.05rem;
+                    color: var(--text-muted);
+                }
+            }
+
+            &__list {
+                list-style: none;
+                padding-top: 0.4rem;
+
+                li {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 0.55rem;
+                    padding: 0.55rem 0.4rem;
+                    border-radius: 0.3rem;
+                    transition: background-color 0.25s, transform 0.25s;
+
+                    &:hover {
+                        background-color: rgba(var(--mask-rgb), 0.06);
+                        transform: translateX(0.2rem);
+                    }
+                }
+
+                .rail__index {
+                    flex: none;
+                    font-size: 0.72rem;
+                    font-weight: 700;
+                    line-height: 1.5;
+                    color: var(--primary-color);
+                }
+
+                p {
+                    flex: 1;
+                    min-width: 0;
+                    font-size: 0.8rem;
+                    line-height: 1.5;
+                    color: var(--text-sec-color);
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+
+                i {
+                    flex: none;
+                    font-style: normal;
+                    font-size: 0.68rem;
+                    line-height: 1.6;
+                    color: var(--text-muted);
+                }
+            }
+
+            &__tags {
+                list-style: none;
+                padding-top: 0.5rem;
+
+                li {
+                    position: relative;
+                    @include flexCenter(row, space-between);
+                    padding-bottom: 0.85rem;
+
+                    // 轨道
+                    &::before,
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        left: 0;
+                        bottom: 0.4rem;
+                        height: 0.15rem;
+                        border-radius: 1rem;
+                    }
+
+                    // 轨道底色
+                    &::before {
+                        width: 100%;
+                        background-color: rgba(var(--mask-rgb), 0.08);
+                    }
+
+                    // 刻度：宽度 = 该标签文章数 / 首位标签文章数
+                    &::after {
+                        width: calc(var(--w) * 1%);
+                        background-color: var(--primary-color);
+                        opacity: 0.55;
+                    }
+
+                    span {
+                        font-size: 0.78rem;
+                        color: var(--text-sec-color);
+                        max-width: 9rem;
+                        overflow: hidden;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                    }
+
+                    b {
+                        font-size: 0.7rem;
+                        font-weight: 700;
+                        color: var(--text-muted);
+                    }
+                }
+            }
+        }
+
+        // 窄屏（≤1360px）回退：与方案 A 一致，改单栏、隐藏书脊、信息栏移到下方
+        @media (max-width: 1360px) {
+            display: block;
+            width: 60rem;
+
+            .spine {
+                display: none;
+            }
+
+            .rail {
+                margin-top: 2rem;
+            }
+        }
+
+    }
+
+    @keyframes spineIn {
+        from {
+            opacity: 0;
+            transform: translateX(-1rem);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes railIn {
+        from {
+            opacity: 0;
+            transform: translateX(1rem);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
     }
 
     .box__shadow {

@@ -1,6 +1,7 @@
 <template>
   <!-- 导航 -->
-  <div id="commemorate">
+  <!-- data-theme="dark"：本页不参与全站主题切换，内部设计令牌固定为深色 -->
+  <div id="commemorate" data-theme="dark">
     <!-- 导航 -->
     <div class="nav-wrapper">
       <Navigation></Navigation>
@@ -74,6 +75,17 @@ import Navigation from "@/components/layout/NavigationMenu.vue";
 import FireWorks from "@/components/layout/FireWorks.vue";
 </script>
 <style lang="scss" scoped>
+// 本页自有背景：固定夜幕渐变，不读取任何全站主题变量
+// 用 fixed 伪元素铺满视口，不占布局、不影响页脚与滚动
+#commemorate::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #020814 0%, #0a1428 50%, #100d1e 100%);
+}
+
 //灯笼
 .denglo {
   position: relative;

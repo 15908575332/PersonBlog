@@ -96,6 +96,7 @@ import Navigation from "@/components/layout/NavigationMenu.vue"; //引入导航�
 import utils from "@/utils/getAssetsFile"; //引入获取静态资源的方法
 import { useRouter } from "vue-router"; //引入路由相关的api
 import { useMainStore } from "@/stores/maincontent"; // 引入store
+import articleApi from "@/api/modules/article"; // 引入主内容接口
 import { useAuthStore } from '@/stores/auth';
 const authStore = useAuthStore();
 
@@ -117,15 +118,22 @@ const fetchNavData = async () => {
   }
 };
 /** ------------------------内容数据------------------------ */
-const mainContent = computed(() => {
-  return mainStore.contentData;
-});
+const mainContent = ref([]); // 当前分类的文章
 
 /** ------------------------导航栏按钮切换模块------------------------ */
 const toggleMoudle = async (category_id = null, index = 0) => {
   currentId.value = category_id;
   isActiveBtn.value = index;
-  await mainStore.fetchMainContent(category_id, authStore.user.userId);
+  try {
+    const data = await articleApi.getArticleInfo(category_id, authStore.user.userId);
+    mainContent.value = data?.result ?? [];
+  } catch (error) {
+    // 该分类没有文章时后端返回 404，按空列表处理，避免整块区域空白
+    mainContent.value = [];
+    if (error?.response?.status !== 404) {
+      console.error("获取分类文章失败:", error);
+    }
+  }
 };
 
 //格式化发布时间
