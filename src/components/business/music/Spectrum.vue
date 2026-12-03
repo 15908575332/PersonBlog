@@ -1,296 +1,363 @@
-<!-- SpectrumVisualizer.vue -->
-<template>
-    <canvas ref="canvas" class="spectrum-canvas"></canvas>
+﻿<template>
+  <div class="visualizer">
+    <main class="visualizer__stage">
+      <canvas ref="canvasRef" class="spectrum-canvas" :class="{ 'is-active': isActive }"
+        @transitionend="handleTransitionEnd" aria-hidden="true"></canvas>
+    </main>
+  </div>
 </template>
 
 <script setup>
-import { ref, watchEffect, onMounted, onBeforeUnmount } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 const props = defineProps({
     audioElement: {
         type: HTMLAudioElement,
-        required: true,
-        default: () => {
-            throw new Error('audioElement prop is required')
-        }
+        default: null
     },
     isPlaying: {
         type: Boolean,
-        required: true
+        default: false
     },
-    config: {
-        type: Object,
-        default: () => ({
-            fftSize: 712,
-            barWidth: 2,
-            gap: 2,
-            color: 'red',
-            height: 45,
-            maxBars: 108
-        })
+    // 波形播放速度，由父组件传入
+    speed: {
+        type: Number,
+        default: 1
+    },
+    // 波形起伏幅度，由父组件传入
+    dynamics: {
+        type: Number,
+        default: 1
+    },
+    // 三组波形各自层数 [WAVE 01, WAVE 02, WAVE 03]，由父组件传入
+    waves: {
+        type: Array,
+        default: () => [6, 6, 6]
     }
-})
+});
 
-const canvas = ref(null)
+const MAX_WAVES = 10;
+const DEFAULT_WAVES = 6;
 
-// 音频分析相关变量
-let audioContext = null
-let analyser = null
-let source = null
-let animationFrameId = null
+// 逻辑坐标系，沿用源项目 viewBox="0 0 1000 300"
+const STAGE_WIDTH = 1000;
+const STAGE_HEIGHT = 300;
+const CENTER_Y = 150;
+const SAMPLE_STEP = 4;
 
-// 块状态管理
-let blockStates = [] // 存储每个块的状态
-let lastUpdateTime = 0
+// 固定 30fps：视觉上依旧顺滑，绘制开销减半
+const FRAME_INTERVAL = 1000 / 30;
+// 设备像素比上限，避免 3x 屏把画布放大到 3 倍成本
+const MAX_DPR = 2;
 
-// 验证FFT尺寸
-const getValidFFTSize = (size) => {
-    let validSize = 32
-    while (validSize < size && validSize < 32768) {
-        validSize *= 2
+// 描边内芯：对应原 .wave__line 的 stroke-width / 主色明度
+const CORE_WIDTH = 1.25;
+const CORE_LIGHTNESS = 72;
+// 发光分层：对应原 drop-shadow 的 blur 半径与颜色，改用 shadowBlur 描边实现，
+// 层数越少越快，需要更亮可以往下加
+const GLOW_LAYERS = [
+    { blur: 2, alpha: 1, lightness: 80 },
+    { blur: 6, alpha: 0.9, lightness: 65 },
+    { blur: 14, alpha: 0.55, lightness: 58 }
+];
+
+// 三组波形的振幅 / 频率 / 相位 / 层间距 / 色相，取值与原组件一致
+const groups = [
+    { id: "one", amplitude: 34, frequency: 1.25, phase: 0, spread: 65, hueStart: 265, hueRange: 65 },
+    { id: "two", amplitude: 30, frequency: 1.65, phase: 1.7, spread: 60, hueStart: 315, hueRange: 70 },
+    { id: "three", amplitude: 38, frequency: 1.05, phase: 3.4, spread: 70, hueStart: 185, hueRange: 55 }
+];
+
+const canvasRef = ref(null);
+// 是否处于显示状态，驱动 canvas 的淡入淡出
+const isActive = ref(false);
+
+let ctx = null;
+let pixelWidth = 0;
+let pixelHeight = 0;
+let dpr = 1;
+
+const normalizeWaveCount = value => {
+    const count = Number(value);
+    if (!Number.isFinite(count)) return DEFAULT_WAVES;
+    return Math.min(MAX_WAVES, Math.max(0, Math.round(count)));
+};
+
+// 原样复刻 CSS 里按兄弟节点算出的色相位置
+const hueOf = (config, index, count) => {
+    const position = (index - 1) / Math.max(1, count - 5);
+    return config.hueStart + position * config.hueRange;
+};
+
+// 波形点生成：三层正弦叠加 + 包络 / 层间距调制，公式与原实现一致
+const createWavePoints = (config, time, index, count) => {
+    const position = count > 1 ? index / (count - 1) : 0.5;
+    const layer = position - 0.5;
+    const points = [];
+
+    for (let x = 0; x <= STAGE_WIDTH; x += SAMPLE_STEP) {
+        const p = x / STAGE_WIDTH;
+
+        const envelope =
+            0.30 +
+            0.70 * (
+                0.5 +
+                0.5 * Math.sin(
+                    p * Math.PI * 2 * 1.15 +
+                    time * 0.18 +
+                    config.phase
+                )
+            );
+
+        const spacing =
+            0.18 +
+            0.82 * Math.abs(
+                Math.sin(
+                    p * Math.PI * 2 * 0.9 +
+                    time * 0.12 +
+                    config.phase
+                )
+            );
+
+        const linePhase = config.phase + layer * 0.9;
+        const frequency = config.frequency * (1 + layer * 0.06);
+
+        const primary = Math.sin(
+            p * Math.PI * 2 * frequency +
+            time * 0.9 +
+            linePhase
+        );
+
+        const secondary = Math.sin(
+            p * Math.PI * 2 * frequency * 2.35 -
+            time * 0.65 +
+            linePhase * 1.6
+        );
+
+        const tertiary = Math.sin(
+            p * Math.PI * 2 * frequency * 4.1 +
+            time * 0.35 +
+            linePhase * 2.3
+        );
+
+        const signal =
+            primary * 0.62 +
+            secondary * 0.27 +
+            tertiary * 0.11;
+
+        const y =
+            CENTER_Y +
+            signal * config.amplitude * props.dynamics * envelope +
+            layer * config.spread * spacing;
+
+        points.push(x, y);
     }
-    return Math.min(validSize, 32768)
-}
 
-// 初始化音频分析器
-const initAudioAnalyser = () => {
-    try {
-        if (!audioContext) {
-            audioContext = new (window.AudioContext)()
-            // 现代浏览器 AudioContext 默认 suspended，必须 resume
-            if (audioContext.state === 'suspended') {
-                audioContext.resume()
+    return points;
+};
+
+// 画布像素尺寸只在容器尺寸变化时同步，避免每帧读布局
+const syncCanvasSize = () => {
+    const canvas = canvasRef.value;
+    if (!canvas) return false;
+
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+
+    dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const nextWidth = Math.round(rect.width * dpr);
+    const nextHeight = Math.round(rect.height * dpr);
+
+    if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+    }
+
+    pixelWidth = nextWidth;
+    pixelHeight = nextHeight;
+    ctx = canvas.getContext("2d");
+
+    return !!ctx;
+};
+
+let waveTime = 0;
+
+const render = () => {
+    if (!ctx || !pixelWidth || !pixelHeight) return;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pixelWidth, pixelHeight);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    const scaleX = pixelWidth / STAGE_WIDTH;
+    const scaleY = pixelHeight / STAGE_HEIGHT;
+
+    groups.forEach((config, groupIndex) => {
+        const count = normalizeWaveCount(props.waves?.[groupIndex]);
+
+        for (let i = 0; i < count; i += 1) {
+            const hue = hueOf(config, i, count);
+            const points = createWavePoints(config, waveTime, i, count);
+
+            ctx.beginPath();
+            for (let p = 0; p < points.length; p += 2) {
+                const x = points[p] * scaleX;
+                const y = points[p + 1] * scaleY;
+
+                if (p === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
             }
+
+            // 同一条路径分层描边，用 shadowBlur 代替 SVG 的多重 drop-shadow
+            ctx.strokeStyle = `hsl(${hue}, 100%, ${CORE_LIGHTNESS}%)`;
+            ctx.lineWidth = CORE_WIDTH * dpr;
+
+            for (let g = 0; g < GLOW_LAYERS.length; g += 1) {
+                const layer = GLOW_LAYERS[g];
+                ctx.shadowColor = `hsla(${hue}, 100%, ${layer.lightness}%, ${layer.alpha})`;
+                ctx.shadowBlur = layer.blur * dpr;
+                ctx.stroke();
+            }
+
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = "transparent";
         }
+    });
+};
 
-        analyser = audioContext.createAnalyser()
-        analyser.fftSize = getValidFFTSize(props.config.fftSize)
+let rafId = 0;
+let lastFrameTs = 0;
+let running = false;
 
-        try {
-            source = audioContext.createMediaElementSource(props.audioElement)
-        } catch {
-            // audio 元素已被其他 AudioContext 绑定，降级处理：直连输出
-            analyser.connect(audioContext.destination)
-            initializeBlockStates()
-            return
-        }
-        source.connect(analyser)
-        analyser.connect(audioContext.destination)
+const frame = ts => {
+    rafId = requestAnimationFrame(frame);
 
-        // 初始化块状态数组
-        initializeBlockStates()
-    } catch (error) {
-        console.error('Audio context error:', error)
-    }
-}
+    if (lastFrameTs && ts - lastFrameTs < FRAME_INTERVAL - 1) return;
 
-// 初始化块状态
-const initializeBlockStates = () => {
-    blockStates = new Array(props.config.maxBars).fill(null).map(() => ({
-        currentHeight: 0,        // 当前块的高度
-        targetHeight: 0,         // 目标高度（跟随柱状体）
-        isAtTop: false,          // 是否到达顶部
-        liftOffset: 0,           // 向上抬升的偏移量
-        velocity: 0,             // 下落速度
-        lastBarHeight: 0         // 上一次柱状体高度
-    }))
-}
+    const delta = lastFrameTs ? Math.min((ts - lastFrameTs) / 1000, 0.1) : 0;
+    lastFrameTs = ts;
+    waveTime += delta * props.speed;
 
-// 创建颜色渐变
-const createGradient = (ctx, height) => {
-    const gradient = ctx.createLinearGradient(0, height, 0, 0)
-    gradient.addColorStop(0, '#4facfe')    // 底部: 蓝色
-    gradient.addColorStop(0.3, '#00f2fe')  // 中下部: 青色
-    gradient.addColorStop(0.6, '#43e97b')  // 中部: 绿色
-    gradient.addColorStop(0.8, '#fa709a')  // 中上部: 粉色
-    gradient.addColorStop(1, '#ff6b6b')   // 顶部: 红色
-    return gradient
-}
+    render();
+};
 
-// 创建小块颜色渐变
-const createBlockGradient = (ctx, x, y, size, intensity) => {
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, size)
-    gradient.addColorStop(0, '#ffffff')    // 中心: 白色
-    gradient.addColorStop(0.6, `rgba(255, 235, 59, ${0.3 + intensity * 0.7})`)  // 根据强度调整颜色
-    gradient.addColorStop(1, 'rgba(255, 235, 59, 0.1)')
-    return gradient
-}
+const start = () => {
+    if (running) return;
+    running = true;
+    lastFrameTs = 0;
+    rafId = requestAnimationFrame(frame);
+};
 
-// 更新块状态
-const updateBlockState = (index, barHeight, deltaTime) => {
-    const state = blockStates[index]
-    const maxLift = 8 // 最大抬升高度
+const stop = () => {
+    running = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = 0;
+};
 
-    // 检测柱状体是否到达顶部（比如高度超过85%）
-    const isTopReached = barHeight > state.lastBarHeight && barHeight > props.config.height * 0.85
+// 清空画布：暂停时不保留任何线条残留
+const clear = () => {
+    if (!ctx || !pixelWidth || !pixelHeight) return;
 
-    if (isTopReached && !state.isAtTop) {
-        // 柱状体到达顶部，块开始向上抬升
-        state.isAtTop = true
-        state.liftOffset = maxLift
-        state.velocity = -2 // 初始向上速度
-    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, pixelWidth, pixelHeight);
+};
 
-    // 更新目标高度
-    state.targetHeight = barHeight
+// 淡出结束后再擦除位图：过渡期间保留最后一帧，过渡完成才真正清空
+const handleTransitionEnd = () => {
+    if (isActive.value) return;
+    clear();
+};
 
-    if (state.isAtTop) {
-        // 块在顶部状态，应用物理效果
-        const gravity = 0.5
-        const damping = 0.8
+// 只在播放中且页面可见时跑动画；其余情况停帧，靠 opacity 过渡淡出
+const syncRunning = () => {
+    const visible = typeof document === "undefined" || !document.hidden;
+    const active = props.isPlaying && visible;
 
-        // 应用重力
-        state.velocity += gravity
+    isActive.value = active;
 
-        // 更新抬升偏移
-        state.liftOffset += state.velocity
-
-        // 检查是否应该结束抬升状态
-        if (state.liftOffset <= 0) {
-            state.liftOffset = 0
-            state.isAtTop = false
-            state.velocity = 0
-        }
-
-        // 弹性碰撞效果
-        if (state.liftOffset < 0) {
-            state.liftOffset = 0
-            state.velocity = -state.velocity * damping
-        }
-    }
-
-    // 平滑跟随柱状体高度
-    const followSpeed = state.isAtTop ? 0.05 : 0.2 // 抬升时跟随较慢
-    state.currentHeight += (state.targetHeight - state.currentHeight) * followSpeed
-
-    state.lastBarHeight = barHeight
-}
-
-const drawSpectrum = () => {
-    if (!canvas.value || !analyser) return
-
-    const ctx = canvas.value.getContext('2d')
-    const { width, height } = canvas.value
-    const bufferLength = analyser.frequencyBinCount / 2
-    const dataArray = new Uint8Array(bufferLength)
-
-    analyser.getByteFrequencyData(dataArray)
-    ctx.clearRect(0, 0, width, height)
-
-    const maxBars = props.config.maxBars
-    const barGap = props.config.gap
-    const samplesPerBar = bufferLength / maxBars
-
-    // 计算时间增量
-    const currentTime = Date.now()
-    const deltaTime = lastUpdateTime ? (currentTime - lastUpdateTime) / 1000 : 0.016
-    lastUpdateTime = currentTime
-
-    // 创建颜色渐变
-    const gradient = createGradient(ctx, height)
-
-    const totalGapSpace = (maxBars - 1) * barGap
-    const barWidth = Number(((width - totalGapSpace) / maxBars).toFixed(2))
-
-    for (let i = 0; i < maxBars; i++) {
-        let sum = 10
-        const start = Math.floor(i * samplesPerBar)
-        const end = Math.floor((i + 1) * samplesPerBar)
-        for (let j = start; j < end; j++) sum += dataArray[j]
-        const avgValue = sum / (end - start)
-
-        // 计算柱状体高度
-        const barHeight = (avgValue / 255) * height
-        const intensity = barHeight / height
-
-        if (barHeight <= 0) continue
-
-        const xPos = i * (barWidth + barGap)
-        const finalWidth = i === maxBars - 1 ? width - xPos : barWidth
-
-        // 绘制主频谱条
-        ctx.fillStyle = gradient
-        ctx.fillRect(xPos, height - barHeight, finalWidth, barHeight)
-
-        // 更新块状态
-        updateBlockState(i, barHeight, deltaTime)
-
-        const state = blockStates[i]
-
-        // 绘制顶部小块
-        const blockSize = Math.max(3, barWidth * 0.6)
-        const blockX = xPos + finalWidth / 2
-
-        // 块的位置基于当前高度和抬升偏移
-        const blockY = height - state.currentHeight - blockSize / 2 - state.liftOffset
-
-        // 创建小块渐变
-        const blockGradient = createBlockGradient(ctx, blockX, blockY, blockSize, intensity)
-
-        // 绘制小块
-        ctx.shadowColor = `rgba(255, 235, 59, ${0.5 + intensity * 0.5})`
-        ctx.shadowBlur = 4 + intensity * 8
-        ctx.fillStyle = blockGradient
-
-        ctx.beginPath()
-        ctx.arc(blockX, blockY, blockSize / 2, 0, Math.PI * 2)
-        ctx.fill()
-
-        // 重置阴影
-        ctx.shadowBlur = 0
-    }
-
-    animationFrameId = requestAnimationFrame(drawSpectrum)
-}
-
-// 调整Canvas尺寸
-const resizeCanvas = () => {
-    if (canvas.value) {
-        canvas.value.width = Math.floor(canvas.value.offsetWidth)
-        canvas.value.height = props.config.height
-        // 重置块状态
-        initializeBlockStates()
-    }
-}
-
-// 响应播放状态变化
-watchEffect(() => {
-    if (props.isPlaying) {
-        if (!audioContext) initAudioAnalyser()
-        if (!animationFrameId) drawSpectrum()
+    if (active) {
+        // 先画一帧，让淡入从有内容的画面开始
+        if (!running) render();
+        start();
     } else {
-        cancelAnimationFrame(animationFrameId)
-        animationFrameId = null
-        lastUpdateTime = 0
-        // 停止时重置块状态
-        initializeBlockStates()
+        stop();
     }
-})
+};
 
-// 生命周期
+let resizeObserver = null;
+
 onMounted(() => {
-    window.addEventListener('resize', resizeCanvas)
-    resizeCanvas()
-})
+    syncCanvasSize();
+    syncRunning();
+
+    resizeObserver = new ResizeObserver(() => {
+        if (!syncCanvasSize()) return;
+        // 尺寸变化会清空位图，播放中补一帧；暂停中保持空白
+        if (running) render();
+    });
+
+    if (canvasRef.value) resizeObserver.observe(canvasRef.value);
+
+    document.addEventListener("visibilitychange", syncRunning);
+});
 
 onBeforeUnmount(() => {
-    cancelAnimationFrame(animationFrameId)
-    window.removeEventListener('resize', resizeCanvas)
-    source?.disconnect()
-    analyser?.disconnect()
-    audioContext?.close()
-})
+    stop();
+
+    if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+    }
+
+    document.removeEventListener("visibilitychange", syncRunning);
+});
+
+watch(() => props.isPlaying, syncRunning);
+
+// 层数 / 速度 / 幅度由播放中的每帧直接读取，暂停时不重绘，避免误显线条
 </script>
 
 <style scoped>
+.visualizer,
+.visualizer * {
+    box-sizing: border-box;
+}
+
+.visualizer {
+    width: 100%;
+    /* 绘制范围与页面其余部分隔离，减少整页重绘 */
+    contain: paint;
+}
+
+.visualizer__stage {
+    aspect-ratio: 1000 / 320;
+    width: 100%;
+    display: block;
+    overflow: hidden;
+}
+
 .spectrum-canvas {
     width: 100%;
-    min-width: 15rem;
-    transition: height 0.5s ease;
+    height: 100%;
+    display: block;
+    /* 出现 / 隐藏过渡：仅动合成层透明度，不触发重绘 */
+    opacity: 0;
     transform: translateZ(0);
-    box-sizing: border-box;
-    image-rendering: crisp-edges;
-    border-radius: 0.25rem;
-    padding: 0 0.2rem;
+    transition: opacity 0.45s ease;
+    will-change: opacity;
+}
+
+.spectrum-canvas.is-active {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spectrum-canvas {
+        transition-duration: 0.01s;
+    }
 }
 </style>

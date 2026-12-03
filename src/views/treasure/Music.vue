@@ -189,9 +189,6 @@
                   <p v-if="currentSong.name">{{ currentSong.name }}-{{ currentSong.artist }}</p>
                   <p v-else>暂无正在播放的音乐</p>
                 </div>
-                <!-- 频谱组件 -->
-                <Spectrum :audio-element="audioElement" :is-playing="isPlaying"></Spectrum>
-
                 <!-- 播放器控制按钮 -->
                 <div class="voice-play">
                   <div @click="prevSong">
@@ -269,6 +266,12 @@
                     <div class="volume-number">{{ muted ? 0 : Math.round(volume) }}%</div>
                   </div>
                 </div>
+              </div>
+
+              <!-- 频谱可视化：线条数量与运动速度由父组件配置 -->
+              <div class="spectrum-wrap">
+                <Spectrum :audio-element="audioElement" :is-playing="isPlaying" :speed="spectrumSpeed"
+                  :waves="spectrumWaves" />
               </div>
             </div>
           </div>
@@ -525,6 +528,10 @@ const duration = ref(0); // 歌曲总时长
 const volume = ref(80); // 音量
 const playMode = ref("order"); //播放模式，默认按顺序
 const shuffleList = ref([]); //随机播放列表
+
+/** ------------------------ 频谱配置项 ------------------------ */
+const spectrumSpeed = ref(1); // 线条运动速度
+const spectrumWaves = ref([3, 4, 4]); // 三组线条各自的层数
 
 const handlePlaySong = (payload) => { // 接收子组件传递的播放参数
   currentPlaylist.value = payload.playlist;
@@ -1249,6 +1256,16 @@ onUnmounted(() => {
         gap: 1rem;
       }
 
+      // 频谱可视化：线条数量与速度由父组件配置
+      .spectrum-wrap {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 0.75rem;
+      }
+
       .music-pic {
         width: 3rem;
         height: 3rem;
@@ -1511,6 +1528,7 @@ onUnmounted(() => {
             }
           }
         }
+
       }
     }
   }
