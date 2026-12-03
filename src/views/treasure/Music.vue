@@ -189,6 +189,10 @@
                   <p v-if="currentSong.name">{{ currentSong.name }}-{{ currentSong.artist }}</p>
                   <p v-else>暂无正在播放的音乐</p>
                 </div>
+                <!-- 当前歌词 -->
+                <div class="lyric-auther">
+                  <p :class="{ 'no-lyric': !currentLyricText }">{{ currentLyricText || '暂无歌词' }}</p>
+                </div>
                 <!-- 播放器控制按钮 -->
                 <div class="voice-play">
                   <div @click="prevSong">
@@ -267,12 +271,6 @@
                   </div>
                 </div>
               </div>
-
-              <!-- 频谱可视化：线条数量与运动速度由父组件配置 -->
-              <div class="spectrum-wrap">
-                <Spectrum :audio-element="audioElement" :is-playing="isPlaying" :speed="spectrumSpeed"
-                  :waves="spectrumWaves" />
-              </div>
             </div>
           </div>
         </div>
@@ -347,7 +345,6 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick, watch, onUnmounted } from "vue";
-import Spectrum from "@/components/business/music/Spectrum.vue";
 import ModalBox from '@/components/base/ModalBox.vue';
 import musicApi from '@/api/modules/music';
 
@@ -528,10 +525,6 @@ const duration = ref(0); // 歌曲总时长
 const volume = ref(80); // 音量
 const playMode = ref("order"); //播放模式，默认按顺序
 const shuffleList = ref([]); //随机播放列表
-
-/** ------------------------ 频谱配置项 ------------------------ */
-const spectrumSpeed = ref(1); // 线条运动速度
-const spectrumWaves = ref([3, 4, 4]); // 三组线条各自的层数
 
 const handlePlaySong = (payload) => { // 接收子组件传递的播放参数
   currentPlaylist.value = payload.playlist;
@@ -719,6 +712,13 @@ const handChangeModal = () => { //关闭
 };
 
 const lyricsLayerRef = ref(null); // 歌词层根节点
+
+// 播放器内展示的当前歌词行
+const currentLyricText = computed(() => {
+  const index = currentLyricIndex.value;
+  if (index < 0) return '';
+  return currentLyrics.value[index]?.text || '';
+});
 
 // 面板背景：沿用封面图铺底 + 深色渐变遮罩（方案 A）
 const lyricsPanelStyle = computed(() => {
@@ -1056,6 +1056,7 @@ onUnmounted(() => {
         &::placeholder {
           font-size: 0.8rem;
           font-family: var(--app-font-family);
+          @include text-color(text-color);
         }
       }
     }
@@ -1244,6 +1245,7 @@ onUnmounted(() => {
       @include flexCenter(row, center);
       @include text-color('text-color');
       backdrop-filter: blur(15px);
+      @include background('nav-color-rgb');
 
       // 无歌曲播放时头像
       .defalut-img {
@@ -1254,16 +1256,6 @@ onUnmounted(() => {
         width: 80%;
         @include flexCenter(row, center);
         gap: 1rem;
-      }
-
-      // 频谱可视化：线条数量与速度由父组件配置
-      .spectrum-wrap {
-        width: 100%;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        padding-top: 0.75rem;
       }
 
       .music-pic {
@@ -1412,6 +1404,35 @@ onUnmounted(() => {
               overflow: hidden;
               text-overflow: ellipsis;
               font-size: 0.8rem;
+            }
+          }
+
+          // 播放器内当前歌词
+          .lyric-auther {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+
+            p {
+              width: 100%;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              font-size: 0.9rem;
+              text-align: center;
+              color: var(--primary-color);
+              // 文字阴影：主色光晕 + 轻微下沉，让歌词在玻璃播放器背景上更跳
+              text-shadow:
+                0 0 0.4rem rgba(var(--primary-color-rgb), 0.55),
+                0 0 0.9rem rgba(var(--primary-color-rgb), 0.3),
+                0 1px 2px rgba(255, 255, 255, 0.18);
+            }
+
+            .no-lyric {
+              opacity: 0.6;
+              text-shadow: none;
             }
           }
 
