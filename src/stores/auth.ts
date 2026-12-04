@@ -4,7 +4,7 @@ import type { AxiosResponse } from 'axios'
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { jwtDecode } from 'jwt-decode'
-import { message } from 'ant-design-vue'
+import { notify } from '@/composables/useNotify';
 import { clearAllLocalStorage } from '@/utils/clearAllLocalStorage';
 import { API_ORIGIN } from '@/api/base';
 import http from '@/api/http';
@@ -37,7 +37,7 @@ export const useAuthStore = defineStore('auth', () => {
 
         } catch (error) {
             if (axios.isAxiosError(error) && error.code === 'ERR_NETWORK') {
-                message.error('网络错误，后端拒绝连接');
+                notify.error('网络错误，后端拒绝连接');
             }
             // 错误处理
             throw error;

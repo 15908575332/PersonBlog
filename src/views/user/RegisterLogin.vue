@@ -162,7 +162,7 @@
 
 <script setup>
 import { ref, onBeforeUnmount, computed, getCurrentInstance } from 'vue';
-import { message } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 import { useRouter } from 'vue-router';
 import { v4 as uuidv4 } from 'uuid';
 import { useAuthStore } from '@/stores/auth';
@@ -190,7 +190,7 @@ const captchaTicket = ref({ captchaId: '', captchaCode: '' });
 const handChangeModal = () => {
     isShowModal.value = false;
 }
-message.config({
+notify.config({
     duration: 3,
     maxCount: 3,
 });
@@ -260,7 +260,7 @@ const handleRegisterAfterCaptcha = async () => {
             ...captchaTicket.value
         });
 
-        message.success('注册成功！请使用新账号登录');
+        notify.success('注册成功！请使用新账号登录');
         // 注册接口不下发 Token，注册成功后切回登录表单并预填邮箱，避免跳转到需登录的页面
         defaultLoginInfo.value.loginEmail = registerData.value.userEmail;
         registerData.value.userPassword = '';
@@ -268,7 +268,7 @@ const handleRegisterAfterCaptcha = async () => {
         captchaTicket.value = { captchaId: '', captchaCode: '' };
         if (formState.value.currentOption === 'register') toggleForm();
     } catch (error) {
-        message.error(error?.response?.data?.message || '注册失败，请重试');
+        notify.error(error?.response?.data?.message || '注册失败，请重试');
         captchaTicket.value = { captchaId: '', captchaCode: '' };
     }
 };
@@ -340,32 +340,32 @@ const resetCaptchaState = () => {
 
 // 跳转首页：先展示提示，跳转完成后销毁，避免首页残留
 const goHome = async () => {
-    const hideLoading = message.loading('登录成功，正在前往首页...', 0);
+    const hideLoading = notify.loading('登录成功，正在前往首页...', 0);
     try {
         await route.replace('/home');
     } finally {
         hideLoading();
-        message.destroy();
+        notify.destroy();
     }
 };
 
 // 登录失败：计数、关闭弹窗、达上限则冷却
 const onLoginFail = (error) => {
     failCount.value += 1;
-    message.error(error?.response?.data?.message || '登录失败，请重试！');
+    notify.error(error?.response?.data?.message || '登录失败，请重试！');
     defaultLoginInfo.value.loginPassword = '';
     resetCaptchaState();
     if (failCount.value < MAX_LOGIN_FAIL) return;
     failCount.value = 0;
     startCooldown();
-    message.warning(`连续登录失败${MAX_LOGIN_FAIL}次，请${LOCK_SECONDS}秒后再试`);
+    notify.warning(`连续登录失败${MAX_LOGIN_FAIL}次，请${LOCK_SECONDS}秒后再试`);
 };
 
 // 登录请求：携带图形验证码票据，由后端校验通过后比对账号密码
 const handleLoginAfterCaptcha = async () => {
     if (isSubmitting.value) return; //同一时刻只允许一个登录请求
     if (lockLeft.value > 0) {
-        message.warning(`登录尝试过于频繁，请${lockLeft.value}秒后再试`);
+        notify.warning(`登录尝试过于频繁，请${lockLeft.value}秒后再试`);
         resetCaptchaState();
         return;
     }
@@ -395,7 +395,7 @@ const login = async (e) => {
         return;
     }
     if (lockLeft.value > 0) {
-        message.warning(`请${lockLeft.value}秒后再试`);
+        notify.warning(`请${lockLeft.value}秒后再试`);
         return;
     }
     if (!defaultLoginInfo.value.loginEmail) {

@@ -159,8 +159,7 @@ import WeatherCard from "@/components/business/home/WeatherCard.vue";
 import Navigation from "@/components/layout/NavigationMenu.vue";
 import SkeletonScreen from "@/components/business/home/SkeletonScreen.vue";
 import useRandomBackground from "@/composables/useRandomBackground";
-import { message, notification } from "ant-design-vue";
-import { SmileOutlined } from '@ant-design/icons-vue';
+import { notify } from '@/composables/useNotify';
 import { Solar } from "lunar-javascript";
 const instance = getCurrentInstance();
 const $http = instance.appContext.config.globalProperties.$http;
@@ -276,7 +275,7 @@ const changeEngine = (engine) => {
 const searchEngine = (() => {
   console.log(searchQuery.value)
   if (!searchQuery.value || searchQuery.value.trim() === '') {
-    message.warning('请输入搜索内容');
+    notify.warning('请输入搜索内容');
     return
   }
   const engineConfig = searchEngines[currentEngine.value];
@@ -332,13 +331,12 @@ const isOutInside = (event) => {
 const hasShownNotification = ref(localStorage.getItem('hasShownNotification'));
 const notificationFun = (() => {
   if (!hasShownNotification.value) {
-    notification.open({
-      message: `欢迎访问本站`,
+    notify.open({
+      message: '欢迎访问本站',
       description: 'Go and discover more exciting things.',
       placement: 'topLeft',
       duration: 7,
-      maxCount: 1,
-      icon: h(SmileOutlined, { style: 'color: green' }),
+      icon: '👋',
       onClick: () => {
         window.open('https://www.baidu.com', '_blank');
       }

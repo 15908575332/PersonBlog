@@ -215,7 +215,7 @@ import dayjs from 'dayjs';
 import { useAuthStore } from "@/stores/auth";
 const userStore = useAuthStore();
 
-import { message } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 const maxlength = ref(110);
 
 const memberTiers = ref([
@@ -225,7 +225,7 @@ const memberTiers = ref([
     { level: 3, name: '黄金会员', icon: '🥇', benefits: ['全部主题', '专属客服', '文件上传 200MB', '数据分析面板'] },
 ])
 
-message.config({
+notify.config({
     duration: 3,
 })
 
@@ -375,10 +375,10 @@ const handleUpdate = async () => {
             introduce: formData.introduce,
         }
         await userStore.updateUserProfile(updateData);
-        message.success('更新成功');
+        notify.success('更新成功');
         isEditingAll.value = false;
     } catch (error) {
-        message.error(`更新失败：${error.message}`);
+        notify.error(`更新失败：${error.message}`);
     } finally {
         isSubmitting.value = false;
     }

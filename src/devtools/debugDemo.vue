@@ -206,7 +206,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { message, notification } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 
 const router = useRouter();
 
@@ -340,11 +340,10 @@ function generateCaptcha() {
 function sendCode() {
     if (countdown.value > 0) return;
     codeSent.value = String(Math.floor(100000 + Math.random() * 900000));
-    notification.success({
+    notify.open({
         message: '验证码已发送',
         description: codeSent.value,
         duration: 6,
-        style: { color: 'var(--deco-primary)', fontFamily: 'gtpy' },
     });
     countdown.value = 30;
     timer = setInterval(() => {
@@ -355,12 +354,12 @@ function sendCode() {
 
 /* ===== 校验 ===== */
 function validateStepOne() {
-    if (!account.value) { message.warning('请输入邮箱或手机号'); return false; }
-    if (!isAccountValid.value) { message.warning('请输入正确的邮箱或手机号'); return false; }
-    if (!code.value) { message.warning('请输入验证码'); return false; }
-    if (code.value !== codeSent.value) { message.error('手机验证码错误'); return false; }
-    if (!captchaInput.value.trim()) { message.warning('请输入图形验证码'); return false; }
-    if (captchaInput.value.toUpperCase() !== captcha.value) { message.error('图形验证码错误'); return false; }
+    if (!account.value) { notify.warning('请输入邮箱或手机号'); return false; }
+    if (!isAccountValid.value) { notify.warning('请输入正确的邮箱或手机号'); return false; }
+    if (!code.value) { notify.warning('请输入验证码'); return false; }
+    if (code.value !== codeSent.value) { notify.error('手机验证码错误'); return false; }
+    if (!captchaInput.value.trim()) { notify.warning('请输入图形验证码'); return false; }
+    if (captchaInput.value.toUpperCase() !== captcha.value) { notify.error('图形验证码错误'); return false; }
     return true;
 }
 
@@ -369,10 +368,10 @@ function onStepOneSubmit() {
 }
 
 function onStepTwoSubmit() {
-    if (!newPassword.value || !confirmPassword.value) { message.warning('请填写所有字段'); return; }
-    if (newPassword.value.length < 6) { message.warning('新密码长度不能少于6位'); return; }
-    if (newPassword.value !== confirmPassword.value) { message.warning('两次输入的新密码不一致'); return; }
-    message.success('密码修改成功');
+    if (!newPassword.value || !confirmPassword.value) { notify.warning('请填写所有字段'); return; }
+    if (newPassword.value.length < 6) { notify.warning('新密码长度不能少于6位'); return; }
+    if (newPassword.value !== confirmPassword.value) { notify.warning('两次输入的新密码不一致'); return; }
+    notify.success('密码修改成功');
     isSuccess.value = true;
     step.value = 1;
 }

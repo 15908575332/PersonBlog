@@ -24,7 +24,7 @@
 
 <script setup>
 // 图形验证码组件（服务端版）：图片与答案由后端生成，前端只负责采集并回传 captchaId + captchaCode
-import { message } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 import { ref, onMounted } from 'vue';
 import request from '@/api/http';
 
@@ -62,7 +62,7 @@ const refreshCaptcha = async () => {
 const submitCaptcha = () => {
     if (loading.value) return;
     if (!inputCode.value) {
-        message.warning('请输入验证码');
+        notify.warning('请输入验证码');
         return;
     }
     if (inputCode.value.length !== 4) {

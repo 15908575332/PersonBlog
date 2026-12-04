@@ -59,6 +59,7 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onUnmounted, getCurrentInstance, render } from 'vue';
 import lottie from 'lottie-web';
+import { notify } from '@/composables/useNotify';
 const instance = getCurrentInstance();
 const $http = instance.appContext.config.globalProperties.$http;
 
@@ -85,7 +86,7 @@ const uploadImage = () => {
             // 验证文件类型
             const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
             if (!allowedTypes.includes(file.type)) {
-                message.error('请选择图片文件（JPEG、PNG、GIF、WebP）')
+                notify.error('请选择图片文件（JPEG、PNG、GIF、WebP）')
                 return
             }
 

@@ -249,6 +249,8 @@
       </div>
 
     </div>
+    <!-- 全局通知宿主：notify API 的唯一渲染出口 -->
+    <NotificationHost />
   </div>
 </template>
 
@@ -256,6 +258,7 @@
 import { computed, onMounted, watch, ref, nextTick } from 'vue'
 
 import ClickRipple from "./components/layout/ClickRipple.vue";
+import NotificationHost from "./components/base/NotificationHost.vue";
 import { rippleStore } from "@/stores/isEnabledRipple";
 import flowerAnimate from "./components/layout/FlowerAnimate.vue"
 import utils from "@/utils/getAssetsFile";

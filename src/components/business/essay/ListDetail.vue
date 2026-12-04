@@ -589,7 +589,7 @@
 import { onMounted, ref, computed, getCurrentInstance, watch } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import utils from "@/utils/getAssetsFile";
-import { message } from "ant-design-vue";
+import { notify } from '@/composables/useNotify';
 import ModalBox from "@/components/base/ModalBox.vue";
 import "highlight.js/lib/common";
 import "highlight.js/styles/stackoverflow-light.css";
@@ -705,11 +705,11 @@ const updateLike = async (article_id) => {
             article_id,
         });
         recordDetail.value.like_count = response.likeCount;
-        message.success("点赞成功");
+        notify.success("点赞成功");
         isLiked.value = true;
     } catch (error) {
         console.error("更新失败:", error);
-        message.error(error.response.data.message);
+        notify.error(error.response.data.message);
     }
 };
 const handleLikeClick = async (article_id) => {
@@ -739,15 +739,15 @@ const moreShare = () => {
                 url: window.location.href,
             })
             .then(() => {
-                // message.success('分享成功');
+                // notify.success('分享成功');
             })
             .catch((error) => {
-                message.error("分享失败:", error);
+                notify.error("分享失败:", error);
             });
     } else {
         // 不支持分享 API 的浏览器可以使用其他分享方式，例如复制链接
         copyToClipboard(window.location.href);
-        message.success("链接已复制到剪贴板");
+        notify.success("链接已复制到剪贴板");
     }
 };
 
@@ -764,7 +764,7 @@ const downloadCard = async () => {
         const imgUrl = canvas.toDataURL("image/png"); // 生成图片 Data URL（PNG 格式）
         downloadImage(imgUrl, "分享卡片.png"); // 调用下载方法
     } catch (error) {
-        message.error("生成分享卡片失败:", error);
+        notify.error("生成分享卡片失败:", error);
     }
 };
 
@@ -829,11 +829,11 @@ const addMessage = async () => {
             },
         );
 
-        message.success("发布成功");
+        notify.success("发布成功");
         getMessageList();
         input__message.value = "";
     } catch (error) {
-        message.error(error.response.data.msg);
+        notify.error(error.response.data.msg);
     }
 };
 /** ------------------------回复功能------------------------ */
@@ -875,14 +875,14 @@ const handleReplyPost = async () => {
                 },
             },
         );
-        message.success("回复成功");
+        notify.success("回复成功");
         getMessageList();
         replyContent.value = "";
         activeParentId.value = 0;
         showReplyModal.value = false;
         document.body.classList.remove("no-scroll"); // 新增
     } catch (error) {
-        message.warning(error.response.data.msg);
+        notify.warning(error.response.data.msg);
     }
 };
 const handleReplyClose = () => {

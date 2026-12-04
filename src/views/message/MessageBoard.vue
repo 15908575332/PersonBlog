@@ -61,17 +61,17 @@ const fetchMessages = async () => {
         }));
     } catch (error) {
         console.error('获取留言失败', error);
-        message.error('留言加载失败');
+        notify.error('留言加载失败');
     }
 }
 // 插入留言
 const insertMessage = async () => {
     if (!inputValue.value) {
-        message.warn('你还没有填写呢~~');
+        notify.warn('你还没有填写呢~~');
         return;
     }
     if (inputValue.value.length < 2 || inputValue.value.length > 50) {
-        message.warn('留言内容长度(需2-50字符)');
+        notify.warn('留言内容长度(需2-50字符)');
         return;
     }
     try {
@@ -82,7 +82,7 @@ const insertMessage = async () => {
             headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` }
         });
         if (response.status == 201) {
-            message.success(response.data.message);
+            notify.success(response.data.message);
             inputValue.value = '';
             fetchMessages();
         }
@@ -90,10 +90,10 @@ const insertMessage = async () => {
         console.log(error.response.data.message);
     }
 }
-import { message } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 onMounted(() => {
     // 顶部全局提示
-    message.config({
+    notify.config({
         duration: 2,
         maxCount: 2,
     });

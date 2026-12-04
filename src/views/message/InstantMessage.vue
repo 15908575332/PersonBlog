@@ -243,7 +243,7 @@ import systemIcon from '@/assets/icon/message/icons8-system-40.png'
 import chatMessageIcon from '@/assets/icon/message/icons8-message-64.png'
 import groupMessageIcon from '@/assets/icon/message/icons8-group-50.png'
 import friendIcon from '@/assets/icon/message/icons8-people-48.png'
-import { message } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 
 import ChatMessage from '@/components/business/message/ChatMessage.vue'
 import ChatInput from '@/components/business/message/ChatInput.vue'
@@ -374,9 +374,9 @@ async function startChat(target) {
         console.error('创建聊天会话失败:', error);
         if (error.response?.data?.message) {
             // 使用您项目中的消息提示组件
-            message.error(`创建会话失败: ${error.response.data.message}`);
+            notify.error(`创建会话失败: ${error.response.data.message}`);
         } else {
-            message.error('网络错误，请检查连接后重试');
+            notify.error('网络错误，请检查连接后重试');
         }
     }
 }
@@ -460,7 +460,7 @@ async function handleSendMessage(messageData) {
             msgType = 1;
             content = messageData.content;
         } else {
-            message.error('消息内容不能为空');
+            notify.error('消息内容不能为空');
             return;
         }
         // console.log('发送到后端的数据:', {
@@ -516,7 +516,7 @@ async function handleSendMessage(messageData) {
 
     } catch (error) {
         console.error('发送消息失败:', error);
-        message.error('发送消息失败，请重试');
+        notify.error('发送消息失败，请重试');
     }
 }
 
@@ -659,7 +659,7 @@ async function selectChatSession(session) {
 
     } catch (error) {
         console.error('获取聊天记录失败:', error);
-        message.error('加载聊天记录失败');
+        notify.error('加载聊天记录失败');
     }
 }
 
@@ -721,13 +721,13 @@ async function deleteChatSession() {
             }
 
             // 使用项目中的消息提示组件
-            message.success('会话删除成功');
+            notify.success('会话删除成功');
         } else {
-            message.error(response.message || '删除会话失败');
+            notify.error(response.message || '删除会话失败');
         }
     } catch (error) {
         console.error('删除会话失败:', error);
-        message.error('删除会话失败，请重试');
+        notify.error('删除会话失败，请重试');
     } finally {
         hideChatContextMenu();
     }

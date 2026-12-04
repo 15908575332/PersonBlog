@@ -212,7 +212,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
+import { notify } from '@/composables/useNotify';
 import request from '@/api/http';
 import ModalBox from '@/components/base/ModalBox.vue';
 import PwdToggle from '@/components/base/PwdToggle.vue';
@@ -379,7 +379,7 @@ function onConfirmPasswordBlur() {
 async function sendCode() {
   if (countdown.value > 0) return;
   if (!account.value || !isAccountValid.value) {
-    message.warning('请输入正确的邮箱地址');
+    notify.warning('请输入正确的邮箱地址');
     return;
   }
   // 每次发码都要重新取一张图形码，票据由后端一次性消费
@@ -406,7 +406,7 @@ async function requestSendCode() {
       ...captchaTicket.value
     });
     const minutes = Math.max(1, Math.round((res.expiresIn ?? 300) / 60));
-    message.success(`验证码已发送，${minutes} 分钟内有效`);
+    notify.success(`验证码已发送，${minutes} 分钟内有效`);
     countdown.value = 30;
     timer = setInterval(() => {
       countdown.value--;
@@ -414,7 +414,7 @@ async function requestSendCode() {
     }, 1000);
   } catch (error) {
     const msg = error.response?.data?.message || '发送失败，请稍后重试';
-    message.error(msg);
+    notify.error(msg);
     // 校验失败后票据作废，下次点击重新取码
     captchaTicket.value = { captchaId: '', captchaCode: '' };
   } finally {
@@ -428,7 +428,7 @@ const RESET_CODE_RESEND = ['RESET_CODE_EXPIRED', 'RESET_CODE_USED', 'RESET_CODE_
 
 function handleResetCodeError(error, fallback) {
   const data = error.response?.data || {};
-  message.error(data.message || fallback);
+  notify.error(data.message || fallback);
   if (RESET_CODE_RESEND.includes(data.code)) {
     code.value = '';
     codeFilled.value = false;
@@ -438,9 +438,9 @@ function handleResetCodeError(error, fallback) {
 }
 
 function validateStepOne() {
-  if (!account.value) { message.warning('请输入邮箱地址'); return false; }
-  if (!isAccountValid.value) { message.warning('请输入正确的邮箱地址'); return false; }
-  if (!code.value) { message.warning('请输入验证码'); return false; }
+  if (!account.value) { notify.warning('请输入邮箱地址'); return false; }
+  if (!isAccountValid.value) { notify.warning('请输入正确的邮箱地址'); return false; }
+  if (!code.value) { notify.warning('请输入验证码'); return false; }
   return true;
 }
 
@@ -476,9 +476,9 @@ function goStepOne() {
 }
 
 async function onStepTwoSubmit() {
-  if (!newPassword.value || !confirmPassword.value) { message.warning('请填写所有字段'); return; }
-  if (newPassword.value.length < 6) { message.warning('新密码长度不能少于6位'); return; }
-  if (newPassword.value !== confirmPassword.value) { message.warning('两次输入的新密码不一致'); return; }
+  if (!newPassword.value || !confirmPassword.value) { notify.warning('请填写所有字段'); return; }
+  if (newPassword.value.length < 6) { notify.warning('新密码长度不能少于6位'); return; }
+  if (newPassword.value !== confirmPassword.value) { notify.warning('两次输入的新密码不一致'); return; }
 
   loading.value = true;
   try {
@@ -487,7 +487,7 @@ async function onStepTwoSubmit() {
       code: code.value,
       newPassword: newPassword.value,
     });
-    message.success(res.message || '密码重置成功');
+    notify.success(res.message || '密码重置成功');
     isSuccess.value = true;
   } catch (error) {
     // 验证码已过期/已使用/未获取时退回第一步，引导重新发码

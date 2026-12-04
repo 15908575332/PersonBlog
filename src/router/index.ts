@@ -1,10 +1,10 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { routes } from "./routes";
-import { message } from "ant-design-vue";
+import { notify } from '@/composables/useNotify';
 // @ts-ignore
 import { useAuthStore } from "@/stores/auth";
 
-message.config({
+notify.config({
   duration: 2,
 });
 const router = createRouter({
@@ -42,7 +42,7 @@ router.beforeEach(async (to, _from, next) => {
   if (requiresAuth) {
     //未认证用户直接跳转登录页
     if (!authStore.isAuthenticated) {
-      message.warning("请先登录");
+      notify.warning("请先登录");
       return next({
         path: "/userInfo",
         query: { redirect: to.fullPath },
@@ -56,7 +56,7 @@ router.beforeEach(async (to, _from, next) => {
         return next();
       } catch (error) {
         authStore;
-        message.warning("登录过期，请重新登录");
+        notify.warning("登录过期，请重新登录");
         return next({
           path: "/userInfo",
           query: { redirect: to.fullPath },
