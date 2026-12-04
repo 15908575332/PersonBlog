@@ -191,7 +191,7 @@ const handChangeModal = () => {
     isShowModal.value = false;
 }
 notify.config({
-    duration: 3,
+    duration: 2,
     maxCount: 3,
 });
 

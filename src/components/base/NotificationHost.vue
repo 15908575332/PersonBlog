@@ -1,7 +1,7 @@
 <template>
     <div class="notify-host" role="region" aria-label="全局通知">
         <div v-for="placement in PLACEMENTS" :key="placement" class="notify-layer"
-            :class="`notify-layer--${placement}`">
+            :class="[`notify-layer--${placement}`, { 'is-full': isFull(placement) }]">
             <TransitionGroup name="notify">
                 <div v-for="item in itemsOf(placement)" :key="item.id" class="notify"
                     :class="[`notify--${item.tone}`, { 'is-clickable': !!item.onClick }]" role="alert"
@@ -29,6 +29,14 @@ import { notifyState, closeNotify } from '@/composables/useNotify';
 const PLACEMENTS = ['topCenter', 'topLeft', 'topRight'];
 
 const itemsOf = (placement) => notifyState.items.filter((item) => item.placement === placement);
+
+// 该定位层是否已经占满：占满时离场节点直接让位，同屏卡片数不会超过 maxCount
+const isFull = (placement) => {
+    const live = notifyState.items.filter(
+        (item) => item.placement === placement && item.duration > 0,
+    );
+    return live.length >= notifyState.maxCount;
+};
 
 const handleClick = (item) => {
     if (typeof item.onClick === 'function') item.onClick();
@@ -83,7 +91,7 @@ const handleClick = (item) => {
     gap: 12px;
     width: 100%;
     min-width: 10rem;
-    padding: 12px 16px;
+    padding: 8px 16px;
     border-radius: 14px;
     overflow: hidden;
     pointer-events: auto;
@@ -164,6 +172,7 @@ const handleClick = (item) => {
 
 .notify__title {
     font-size: 0.9rem;
+    font-family: var(--app-font-family);
     font-weight: 600;
     line-height: 1.45;
     color: var(--text-color);
@@ -207,9 +216,8 @@ const handleClick = (item) => {
     }
 }
 
-// 进出场：下落入场 + 淡出，收起时高度平滑收拢
-.notify-enter-active,
-.notify-leave-active {
+// 进场：下落入场（保持原有效果）
+.notify-enter-active {
     transition: opacity 0.26s ease, transform 0.3s var(--transition-timing);
 }
 
@@ -218,17 +226,33 @@ const handleClick = (item) => {
     transform: translateY(-12px) scale(0.96);
 }
 
+// 退场：比进场更慢更长，先慢后快；只做位移 + 淡出，去掉缩放，
+// 避免毛玻璃 backdrop-filter 在缩放过程中反复重采样导致闪烁。
+// 关键：不再 position: absolute，元素留在文档流里直到动画结束，
+// layer 宽度不会塌陷，单条时不会横向跳、多条时动画也不会被中断。
+.notify-leave-active {
+    pointer-events: none;
+    backface-visibility: hidden;
+    will-change: opacity, transform;
+    transition:
+        opacity 0.38s cubic-bezier(0.4, 0, 0.6, 1),
+        transform 0.38s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
 .notify-leave-to {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(-10px);
 }
 
-.notify-leave-active {
-    position: absolute;
-}
-
+// 补位节奏与退场对齐，避免离场元素与上移元素重叠错位
 .notify-move {
-    transition: transform 0.28s var(--transition-timing);
+    transition: transform 0.38s var(--transition-timing);
+}
+
+// 该层已满：离场节点不再占位也不再显示，把位置直接让给新入场的卡片，
+// 保证同屏可见卡片数不超过 maxCount，也不会出现新旧卡片动画叠加
+.notify-layer.is-full .notify-leave-active {
+    display: none;
 }
 
 @keyframes notifySpin {
