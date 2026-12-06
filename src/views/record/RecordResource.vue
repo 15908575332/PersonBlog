@@ -243,6 +243,10 @@ onMounted(() => {
 </script>
 <style scoped lang="scss">
 #recordResource {
+  position: relative;
+  // 建立页面级层叠上下文：背景图/遮罩的负层级只在本页内生效，
+  // 不再逃逸到根层叠上下文与全局背景层（.background-container > .gradient-bg）争夺层级
+  isolation: isolate;
   font-family: var(--app-font-family);
   font-size: 0.75rem;
 
@@ -254,8 +258,8 @@ onMounted(() => {
 
     // 背景图
     .backPhoto {
-      width: 100vw;
-      height: 21rem;
+      width: 100%;
+      height: 110%;
       background-size: cover;
       z-index: -1;
       background-position: center;
@@ -268,7 +272,7 @@ onMounted(() => {
     // 遮罩
     &::after {
       content: "";
-      @include mask-overlay(rgba(var(--mask-rgb), 0.125), 21rem, absolute, -1);
+      @include mask-overlay(rgba(var(--mask-rgb), 0.125), 100%, absolute, -1);
       animation: zoomInDown 0.6s ease-out forwards;
     }
 
@@ -277,7 +281,7 @@ onMounted(() => {
       height: 100%;
       color: white;
       font-family: var(--app-font-family);
-      z-index: 2;
+      z-index: 1;
       position: relative;
       top: 0;
       padding: 0 1rem;
@@ -308,9 +312,8 @@ onMounted(() => {
       @include flexCenter(row, space-around);
       flex-wrap: wrap;
       transition: all 0.2s linear;
-      // box-shadow: var(--shadow-card-outline);
       box-shadow: var(--shadow-card);
-      @include background('card-background');
+      @include background('nav-color-rgb');
       font-size: 0.9rem;
 
       /* 7 */
