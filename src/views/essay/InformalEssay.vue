@@ -103,7 +103,7 @@
                 <li v-for="module in navData" :key="module.category_id">
                   <a href="#" @click.prevent="scrollToSection(module.category_id)">
                     <p>速览</p>
-                    <p>{{ module.nav_btn_title }}</p>
+                    <p :data-pio-title="module.nav_btn_title">{{ module.nav_btn_title }}</p>
                     <p>{{ module.nav_btn_subtitle }}</p>
                   </a>
                 </li>

@@ -68,10 +68,13 @@
 }
 
 .pio-container .pio-action {
-  top: 1em;
+  bottom: 1em;
   opacity: 0;
   position: absolute;
   transition: opacity 0.3s;
+  /* 按钮变多后从容器底部向上排，避免高度溢出掉出视口 */
+  display: flex;
+  flex-direction: column;
 }
 
 .pio-container.left .pio-action {
@@ -98,8 +101,25 @@
   background-size: 100%;
 }
 
+.pio-action span:last-child {
+  margin-bottom: 0;
+}
+
 .pio-action .pio-home {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M472.86 249.918V361.57c-.024 61.53-49.899 111.404-111.431 111.43h-222.86c-61.529-.026-111.403-49.9-111.428-111.43V249.918a111.828 111.828 0 0 1 35.658-81.79L189.383 50.904c34.128-31.872 87.109-31.872 121.234 0l126.585 117.224a111.825 111.825 0 0 1 35.658 81.79z' fill='%23c3cbd3'/%3E%3Cpath d='M327.334 317.02c-.062 9.206-7.511 16.653-16.717 16.715H189.383c-12.867 0-20.908-13.93-14.475-25.073a16.718 16.718 0 0 1 14.475-8.357h121.234c9.239-.011 16.729 7.478 16.717 16.715z' fill='%23202020'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='250' cy='250' r='245' fill='%2325bbe4'/%3E%3Cpath d='M250 112 L406 254 L360 254 L360 372 A16 16 0 0 1 344 388 L156 388 A16 16 0 0 1 140 372 L140 254 L94 254 Z' fill='%23ffffff'/%3E%3Cpath d='M282 388 L282 306 A32 32 0 0 0 218 306 L218 388 Z' fill='%2325bbe4'/%3E%3C/svg%3E");
+}
+
+.pio-action .pio-motion {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='250' cy='250' r='245' fill='%235AA9E6'/%3E%3Cpath d='M198 152l152 98-152 98z' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+.pio-action .pio-physics {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='250' cy='250' r='245' fill='%2357C7A2'/%3E%3Cpath d='M108 196c48-46 96 46 144 0s96 46 140 0' stroke='%23ffffff' stroke-width='34' fill='none' stroke-linecap='round'/%3E%3Cpath d='M108 304c48-46 96 46 144 0s96 46 140 0' stroke='%23ffffff' stroke-width='34' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.pio-action .pio-physics.off {
+  opacity: 0.45;
+  filter: grayscale(1);
 }
 
 .pio-action .pio-close {
@@ -107,11 +127,7 @@
 }
 
 .pio-action .pio-skin {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 249.999C5 385.312 114.688 495 250.001 495 385.312 495 495 385.312 495 249.999 495 114.688 385.312 5 250.001 5 114.688 5 5 114.688 5 249.999z' fill='%23FEC43C'/%3E%3Cpath d='M490.1 200.509C467.071 88.789 368.58 5 250.001 5 114.76 5 5 114.76 5 249.999 5 309.29 26.07 363.19 60.86 405.33c41.65 23.03 89.18 35.77 140.14 35.77 144.06 0 263.621-103.88 289.1-240.591z' fill='%23FFD73A'/%3E%3Cpath d='M116.712 225.3c0 34.539 37.39 56.125 67.301 38.856a44.868 44.868 0 0 0 22.433-38.856c0-24.779-20.089-44.866-44.87-44.866-24.778 0-44.864 20.087-44.864 44.866zm219.346 0c0 24.779 20.087 44.866 44.867 44.866 24.778 0 44.864-20.091 44.864-44.866 0-24.779-20.09-44.864-44.866-44.864-24.778 0-44.865 20.085-44.865 44.864z' fill='%23873A18'/%3E%3Cpath d='M271.251 334.973H201.46c-8.474 0-14.956-6.482-14.956-14.956 0-8.477 6.482-14.957 14.956-14.957h69.791c8.476 0 14.957 6.483 14.957 14.957s-6.484 14.956-14.957 14.956zM158.59 210.343H79.818c-6.979 0-12.962-6.482-12.962-14.957 0-8.473 5.982-14.95 12.966-14.95h78.763c6.975 0 12.962 6.478 12.962 14.95 0 8.478-5.987 14.957-12.966 14.957zm217.348 0h-74.775c-8.477 0-14.956-6.482-14.956-14.957 0-8.473 6.484-14.95 14.956-14.95h74.774c8.478 0 14.956 6.478 14.956 14.95 0 8.478-6.482 14.957-14.956 14.957z' fill='%23873A18'/%3E%3Cpath d='M54 161.799c-26.95 0-49-22.05-49-48.999C5 68.699 54 5 54 5s48.999 63.699 48.999 107.8c0 26.949-22.049 48.999-48.999 48.999z' fill='%2361A3E0'/%3E%3C/svg%3E");
-}
-
-.pio-action .pio-info {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Crect transform='rotate(45.001 238.211 363.575)' x='29.285' y='22.411' width='273.903' height='505.038' rx='70' ry='70' fill='%23dcdcdc'/%3E%3Cpath d='M218.543 249.999l-47.186 47.186c-8.987 8.988-8.987 22.47 0 31.457 8.988 8.988 22.47 8.988 31.457 0L250 281.456l15.728 15.729c17.976 17.976 17.976 46.063 0 64.038l-64.037 64.038c-17.976 17.975-46.063 17.975-64.038 0l-64.038-64.038c-17.975-17.975-17.975-46.062 0-64.038l64.038-64.037c17.975-17.976 46.062-17.976 64.038 0l16.852 16.851z' fill='%23fff'/%3E%3Cpath d='M281.457 249.999l47.186-47.186c8.988-8.987 8.988-22.469 0-31.457-8.987-8.987-22.469-8.987-31.457 0L250 218.542l-15.729-15.729c-17.975-17.975-17.975-46.062 0-64.037l64.038-64.038c17.975-17.975 46.062-17.975 64.038 0l64.037 64.038c17.977 17.975 17.977 46.062 0 64.037l-64.037 64.038c-17.976 17.976-46.063 17.976-64.038 0l-16.852-16.852z' fill='%2361a3e0'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='250' cy='250' r='245' fill='%239b8be8'/%3E%3Ccircle cx='322' cy='205' r='38' fill='%23ffffff' fill-opacity='0.55'/%3E%3Cpath d='M274 362 a50 50 0 0 1 100 0 z' fill='%23ffffff' fill-opacity='0.55'/%3E%3Ccircle cx='200' cy='185' r='52' fill='%23ffffff'/%3E%3Cpath d='M130 362 a70 70 0 0 1 140 0 z' fill='%23ffffff'/%3E%3C/svg%3E");
 }
 
 .pio-action .pio-night {
@@ -124,16 +140,57 @@
   z-index: -1;
   font-size: 0.8em;
   min-width: 12em;
-  background: #fff;
+  max-width: 15em;
+  color: #2f353d;
   padding: 0.75em 1em;
   border-radius: 1em;
   visibility: hidden;
   position: absolute;
   word-break: break-all;
-  border: 1px solid #eee;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#fbfeff, #f4fbff) padding-box,
+    linear-gradient(
+        135deg,
+        var(--primary-color, #25bbe4),
+        rgba(var(--color-accent-rgb, 230, 162, 60), 0.75)
+      )
+      border-box;
+  box-shadow:
+    0 10px 26px rgba(var(--primary-color-rgb, 37, 187, 228), 0.22),
+    0 2px 6px rgba(0, 0, 0, 0.06);
   transition:
     opacity 0.3s,
     visibility 0.3s;
+}
+
+.pio-container .pio-dialog::before {
+  content: "PIO";
+  display: inline-block;
+  margin-right: 0.45em;
+  padding: 0 0.45em;
+  font-size: 0.72em;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: var(--primary-color, #25bbe4);
+  border-radius: 0.4em;
+  vertical-align: 0.08em;
+}
+
+[data-theme="dark"] .pio-container .pio-dialog {
+  color: #eef4f8;
+  background:
+    linear-gradient(rgba(28, 32, 40, 0.92), rgba(28, 32, 40, 0.92)) padding-box,
+    linear-gradient(
+        135deg,
+        var(--primary-color, #25bbe4),
+        rgba(var(--color-accent-rgb, 230, 162, 60), 0.75)
+      )
+      border-box;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(var(--primary-color-rgb, 37, 187, 228), 0.15);
 }
 
 .pio-container .pio-dialog.active {

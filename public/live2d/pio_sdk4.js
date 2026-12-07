@@ -66,22 +66,9 @@ function loadlive2d(canvas_id, json_object_or_url, on_load) {
             model.x = canvas.width - model.width
         }
 
-        // Hit callback definition
-        model.on("hit", hitAreas => {
-            if (hitAreas.includes("body")) {
-                console.log("[Pio] Touch on body (SDK2)")
-                model.motion('tap_body')
+        // 当前模型均无 HitAreas / Expressions，原先按 hit 区域播 tap_body / Tap / expression 的
+        // 判定不会触发，已移除；点击画布播放动作统一由 pio.js 的 action.touch 处理。
 
-            } else if (hitAreas.includes("Body")) {
-                console.log("[Pio] Touch on body (SDK3/4)")
-                model.motion("Tap")
-
-            } else if (hitAreas.includes("head") || hitAreas.includes("Head")){
-                console.log("[Pio] Touch on head")
-                model.expression()
-            }
-        })
-        
         on_load(model)
     })
 

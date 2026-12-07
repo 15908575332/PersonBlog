@@ -124,7 +124,7 @@
                     <LazyImage :src="module.imgSrc" alt="icon" />
                   </div>
                   <div class="text-content">
-                    <h5>{{ module.subtitle }}</h5>
+                    <h5 :data-pio-title="module.subtitle">{{ module.subtitle }}</h5>
                     <a-typography-paragraph :ellipsis="{ rows: 2, expandable: false }" :content="module.introduce"
                       style="margin: 0" />
                   </div>
