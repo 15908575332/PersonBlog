@@ -8,7 +8,10 @@
     <!-- 头部：液态玻璃 Hero（结构照 B 项目 header 模块，配色/字体取本站） -->
     <header class="hero">
       <span class="hero__kicker">Personal Blog · 记录 · 分享</span>
-      <h1 class="hero__title">直挂云帆济沧海</h1>
+      <h1 class="hero__title" :aria-label="HERO_FULL_TEXT">
+        <span class="hero__title-ghost" aria-hidden="true">直挂云帆济沧海</span>
+        <span class="hero__title-typed" aria-hidden="true">{{ heroTyped }}<i class="hero__cursor"></i></span>
+      </h1>
       <p class="hero__sub">
         桃李春风一杯酒，江湖夜雨十年灯。这里存放我的学习笔记、技术思考与生活碎片，愿每一次记录都有回响。
       </p>
@@ -191,7 +194,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated } from "vue";
 import Navigation from "@/components/layout/NavigationMenu.vue";
 import scrollMessage from "@/components/business/essay/ScrollMessage.vue";
 import TagCard from "@/components/business/essay/TagCard.vue";
@@ -306,87 +309,89 @@ const listDetail = (id) => {
   });
 };
 
+/** ------------------------ Hero 标题打字机（打字 → 删除 → 再打字，循环） ------------------------ */
+const HERO_FULL_TEXT = "直挂云帆济沧海";
+const heroTyped = ref("");
+let heroTimer = null;
+let heroIndex = 0;
+let heroDeleting = false;
+let heroReduceMotion = false;
+const HERO_TYPE_DELAY = 200; // 逐字打出间隔
+const HERO_HOLD_DELAY = 10600; // 打完停顿
+const HERO_DELETE_DELAY = 220; // 逐字删除间隔
+const HERO_GAP_DELAY = 1520; // 删空后停顿
+
+// 销毁定时器：离开页面 / 切到后台后不再有任何后续回调
+const stopHeroTypewriter = () => {
+  if (heroTimer) {
+    clearTimeout(heroTimer);
+    heroTimer = null;
+  }
+};
+
+const heroTick = () => {
+  heroIndex += heroDeleting ? -1 : 1;
+  heroTyped.value = HERO_FULL_TEXT.slice(0, Math.max(heroIndex, 0));
+  if (!heroDeleting && heroIndex >= HERO_FULL_TEXT.length) {
+    heroDeleting = true;
+    heroTimer = setTimeout(heroTick, HERO_HOLD_DELAY);
+  } else if (heroDeleting && heroIndex <= 0) {
+    heroDeleting = false;
+    heroTimer = setTimeout(heroTick, HERO_GAP_DELAY);
+  } else {
+    heroTimer = setTimeout(heroTick, heroDeleting ? HERO_DELETE_DELAY : HERO_TYPE_DELAY);
+  }
+};
+
+// 进入页面时从零开始打字；先清旧定时器，重复调用不会叠加
+const startHeroTypewriter = () => {
+  stopHeroTypewriter();
+  heroIndex = 0;
+  heroDeleting = false;
+  // 系统开启「减少动态效果」时直接显示完整标题
+  if (heroReduceMotion) {
+    heroTyped.value = HERO_FULL_TEXT;
+    return;
+  }
+  heroTyped.value = "";
+  heroTimer = setTimeout(heroTick, HERO_TYPE_DELAY);
+};
+
+// 从后台回到前台时接着当前进度继续
+const resumeHeroTypewriter = () => {
+  if (heroTimer || heroReduceMotion) return;
+  heroTimer = setTimeout(heroTick, heroDeleting ? HERO_DELETE_DELAY : HERO_TYPE_DELAY);
+};
+
+const handleHeroVisibility = () => {
+  if (document.hidden) stopHeroTypewriter();
+  else resumeHeroTypewriter();
+};
+
 onMounted(() => {
   initializeData();
+
+  heroReduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  document.addEventListener("visibilitychange", handleHeroVisibility);
+  startHeroTypewriter();
+});
+
+// keep-alive 场景：再次进入页面时重新开始，被缓存时停止
+onActivated(() => {
+  startHeroTypewriter();
+});
+
+onDeactivated(() => {
+  stopHeroTypewriter();
+});
+
+onUnmounted(() => {
+  stopHeroTypewriter();
+  document.removeEventListener("visibilitychange", handleHeroVisibility);
 });
 </script>
 <style scoped lang="scss">
 $contentWidth: 65rem; // 内容宽度
-
-// ── B 项目 Dark Glass 卡片外观（.glass.glass--dark.glass-card）─────────────
-// 只搬运外观（背景/描边/模糊/阴影/反光/hover 浮起），不改各卡片原有布局、尺寸、圆角与内容
-// 色值全部按 B 项目 style.css 实际值在本文件内联声明，不新增全局令牌
-@mixin darkGlassCard {
-  position: relative;
-  overflow: hidden;
-  background-color: rgba(0, 0, 0, 0.28); // B: --glass-dark-md（暗色）
-  border: 1px solid rgba(255, 255, 255, 0.1); // B: .glass--dark border-color
-  backdrop-filter: blur(18px); // B: --blur-md
-  -webkit-backdrop-filter: blur(18px);
-  // B: --shadow-glass（暗色）
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transition: transform 360ms cubic-bezier(0.22, 0.68, 0, 1.2),
-    box-shadow 360ms cubic-bezier(0.22, 0.68, 0, 1.2),
-    background-color 360ms ease;
-
-  // B: .glass::before 顶部反光（压在内容之下，避免白色渐变削弱文字对比度）
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-image: linear-gradient(135deg,
-        rgba(255, 255, 255, 0.4) 0%,
-        rgba(255, 255, 255, 0) 50%);
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  // B: .glass-card::after hover 时浮现的立体高光
-  &::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    background-image: linear-gradient(135deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0) 40%,
-        rgba(255, 255, 255, 0.08) 100%);
-    opacity: 0;
-    transition: opacity 360ms ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  // B: .glass-card:hover —— 上浮 + 浮起阴影 + 玻璃面提亮
-  &:hover {
-    transform: translateY(-6px) scale(1.01);
-    background-color: rgba(255, 255, 255, 0.2); // B: --glass-white-md（暗色）
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2); // B: --shadow-float（暗色）
-
-    &::after {
-      opacity: 1;
-    }
-  }
-
-  // B: [data-theme="light"] 覆盖值
-  [data-theme='light'] & {
-    background-color: rgba(15, 23, 42, 0.06);
-    border-color: rgba(15, 23, 42, 0.14);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-
-    &::before {
-      background-image: linear-gradient(135deg,
-          rgba(255, 255, 255, 0.65) 0%,
-          rgba(255, 255, 255, 0) 50%);
-    }
-
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.78);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.08);
-    }
-  }
-}
 
 #informalEssay {
   // 背景交给 App.vue 的全站液态玻璃层（渐变底 + 光斑，随 data-theme 过渡），
@@ -426,13 +431,35 @@ $contentWidth: 65rem; // 内容宽度
     }
 
     // 渐变标题：起止色取本站文字色 / 主色 / 强调色，两主题自动换色
+    // 打字机布局：ghost 在文档流内锁死整句宽度与行高（不可见），typed 绝对定位叠在左侧逐字增减，
+    // 容器尺寸始终由 ghost 决定，打字 / 删字过程不会引起标题宽度变化导致位移
+    // 注意：background-clip: text 裁不到绝对定位后代的文字，文字会被透明掉，渐变必须由 typed 自己绘制
     &__title {
+      position: relative;
+      display: block;
       margin: 0;
       font-size: clamp(1.8rem, 5.5vw, 3.4rem);
       font-weight: 700;
       line-height: 1.18;
       letter-spacing: 0.06em;
       color: var(--text-color);
+      animation: heroCascade 0.8s var(--transition-timing) 0.2s both;
+    }
+
+    &__title-ghost {
+      visibility: hidden;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    // 宽度撑满 ghost 锁定的整句宽度，渐变按整句铺色，逐字增减时颜色不会重新分布
+    &__title-typed {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
       background-image: linear-gradient(135deg,
           var(--text-color) 18%,
           var(--primary-color) 62%,
@@ -440,7 +467,17 @@ $contentWidth: 65rem; // 内容宽度
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: heroCascade 0.8s var(--transition-timing) 0.2s both;
+    }
+
+    // 光标：背景色单独绘制，不受 −webkit-text-fill-color: transparent 影响
+    &__cursor {
+      display: inline-block;
+      width: 0.08em;
+      height: 0.82em;
+      margin-left: 0.1em;
+      background-color: var(--primary-color);
+      vertical-align: -0.16em;
+      animation: heroCaret 1s steps(1, end) infinite;
     }
 
     &__sub {
@@ -581,6 +618,7 @@ $contentWidth: 65rem; // 内容宽度
       transition: background-color var(--transition-duration) var(--transition-timing),
         border-color var(--transition-duration) var(--transition-timing),
         transform 0.18s ease;
+      @include darkGlassCard;
 
       &::before {
         content: "";
@@ -631,6 +669,20 @@ $contentWidth: 65rem; // 内容宽度
       opacity: 1;
       transform: translateY(0) scale(1);
       filter: blur(0);
+    }
+  }
+
+  // 标题打字机光标：硬边闪烁，不与文字渐变冲突
+  @keyframes heroCaret {
+
+    0%,
+    49% {
+      opacity: 1;
+    }
+
+    50%,
+    100% {
+      opacity: 0;
     }
   }
 
@@ -719,7 +771,7 @@ $contentWidth: 65rem; // 内容宽度
 
           // 搜索文章
           .search {
-            @include darkGlassCard;
+            @include darkGlassCard(false);
             border-radius: 10px;
             padding: 0.8rem;
             margin: 1.5rem 0;
@@ -822,7 +874,7 @@ $contentWidth: 65rem; // 内容宽度
 
           // 标签云（TagCard 组件）：仅在本页覆盖为 Dark Glass 外观，组件本身不改
           :deep(.tag-card) {
-            @include darkGlassCard;
+            @include darkGlassCard(false);
           }
 
           //锚点导航：同样换成 B 项目 Dark Glass 外观，原分类渐变底色由玻璃面替代
@@ -831,7 +883,7 @@ $contentWidth: 65rem; // 内容宽度
 
             .anchorPointList {
               li {
-                @include darkGlassCard;
+                @include darkGlassCard(false);
                 border-radius: 0.5rem;
                 margin-bottom: 1.5rem;
 

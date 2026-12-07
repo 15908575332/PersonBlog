@@ -29,32 +29,33 @@
     </div>
 
     <!-- 真实图片 -->
-    <img v-show="status === 'loaded'" :src="resolvedSrc" :alt="alt" class="lazy-image-real"
+    <img v-show="status === 'loaded'" :src="resolvedSrc || undefined" :alt="alt" class="lazy-image-real"
       :class="{ 'lazy-image-fade-in': status === 'loaded' }" @load="onLoad" @error="onError" />
 
     <!-- 图片加载完成后渲染的插槽内容 -->
     <slot v-if="status === 'loaded'" />
 
-    <!-- 错误降级 -->
-    <div v-if="status === 'error'" class="lazy-image-error">
-      <svg viewBox="0 0 80 80" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- 头部轮廓 -->
-        <circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="2.5" />
-        <!-- 腮红 -->
-        <ellipse cx="22" cy="44" rx="7" ry="4" fill="currentColor" opacity="0.12" />
-        <ellipse cx="58" cy="44" rx="7" ry="4" fill="currentColor" opacity="0.12" />
-        <!-- 左眼 × -->
-        <line x1="27" y1="32" x2="35" y2="40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-        <line x1="35" y1="32" x2="27" y2="40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-        <!-- 右眼 × -->
-        <line x1="45" y1="32" x2="53" y2="40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-        <line x1="53" y1="32" x2="45" y2="40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-        <!-- 汗滴 -->
-        <path d="M60 24 Q62 30 58 34 Q54 30 60 24Z" fill="currentColor" opacity="0.25" />
-        <!-- 嘴 -->
-        <path d="M33 50 Q40 46 47 50" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    <!-- 错误降级：loading 时三枚齿轮在咬合转动，失败时只剩一枚停在原地、从中裂开错位 -->
+    <div v-if="status === 'error'" class="lazy-image-error" role="img"
+      :aria-label="alt ? `${alt} 加载失败` : '图片加载失败'">
+      <svg class="lazy-image-error__mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <clipPath :id="`${errorClipId}-l`">
+            <path d="M -8 -8 H 27 L 23.5 18 L 33 27.5 L 25 43 L 29.5 62 H -8 Z" />
+          </clipPath>
+          <clipPath :id="`${errorClipId}-r`">
+            <path d="M 29.4 -8 H 72 V 72 H 31.9 L 27.4 43 L 35.4 27.5 L 25.9 18 Z" />
+          </clipPath>
+        </defs>
+        <!-- 裂缝：先画一道余温色细线，齿轮裂开后从缝隙里透出来 -->
+        <path class="lazy-image-error__seam" d="M 27 2 L 23.5 18 L 33 27.5 L 25 43 L 29.5 62" />
+        <!-- 左半块 -->
+        <path class="lazy-image-error__half" :d="COG_PATH" :clip-path="`url(#${errorClipId}-l)`" fill-rule="evenodd" />
+        <!-- 右半块：整体错开半个齿距 -->
+        <path class="lazy-image-error__half lazy-image-error__half--right" :d="COG_PATH"
+          :clip-path="`url(#${errorClipId}-r)`" fill-rule="evenodd" />
       </svg>
-      <h2>加载失败</h2>
+      <span class="lazy-image-error__text">加载失败</span>
     </div>
   </div>
 </template>
@@ -85,6 +86,22 @@ const emit = defineEmits<{
 }>()
 
 type Status = 'idle' | 'loading' | 'loaded' | 'error'
+
+// 失败态齿轮外形（8 齿 + 中心孔，evenodd 挖空），与 loading 三齿轮同源几何
+const COG_PATH =
+  'M 27.56 13.52 L 28.8 6.7 A 25.5 25.5 0 0 1 35.2 6.7 L 36.44 13.52 A 19 19 0 0 1 41.93 15.8 ' +
+  'L 47.63 11.85 A 25.5 25.5 0 0 1 52.15 16.37 L 48.2 22.07 A 19 19 0 0 1 50.48 27.56 ' +
+  'L 57.3 28.8 A 25.5 25.5 0 0 1 57.3 35.2 L 50.48 36.44 A 19 19 0 0 1 48.2 41.93 ' +
+  'L 52.15 47.63 A 25.5 25.5 0 0 1 47.63 52.15 L 41.93 48.2 A 19 19 0 0 1 36.44 50.48 ' +
+  'L 35.2 57.3 A 25.5 25.5 0 0 1 28.8 57.3 L 27.56 50.48 A 19 19 0 0 1 22.07 48.2 ' +
+  'L 16.37 52.15 A 25.5 25.5 0 0 1 11.85 47.63 L 15.8 41.93 A 19 19 0 0 1 13.52 36.44 ' +
+  'L 6.7 35.2 A 25.5 25.5 0 0 1 6.7 28.8 L 13.52 27.56 A 19 19 0 0 1 15.8 22.07 ' +
+  'L 11.85 16.37 A 25.5 25.5 0 0 1 16.37 11.85 L 22.07 15.8 Z ' +
+  'M 40.6 32 A 8.6 8.6 0 1 0 23.4 32 A 8.6 8.6 0 1 0 40.6 32 Z'
+
+// 同页多个实例时 clipPath id 不能重复
+const errorClipId = `lazy-img-err-${Math.random().toString(36).slice(2, 8)}`
+
 const status = ref<Status>('idle')
 const resolvedSrc = ref('')
 const wrapperRef = ref<HTMLDivElement | null>(null)
@@ -93,7 +110,7 @@ let loadTimer: ReturnType<typeof setTimeout> | null = null
 
 // [调试用] 本地模拟图片加载延时：进入视口后先保持 loading，延时结束才真正发起图片请求，
 // 便于反复观察齿轮动画。改为 0 即恢复真实加载时序（调试完记得改回 0）。
-const DEBUG_LOAD_DELAY = 8000
+const DEBUG_LOAD_DELAY = 0;
 let debugDelayTimer: ReturnType<typeof setTimeout> | null = null
 
 function clearLoadTimer() {
@@ -346,36 +363,106 @@ watch(
   }
 }
 
+/* 失败态与 loading 共用一套语言：同一块固定浅底、同一字距的小字；
+   机械在转 = 加载中，机械停转并裂开 = 加载失败。
+   前景固定走 --mask-rgb（两个主题都恒为 0,0,0），浅底上才始终可读 */
 .lazy-image-error {
   position: absolute;
-  inset: 0; //铺满整个容器
+  inset: 0; // 铺满整个容器
+  z-index: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: rgba(var(--mask-rgb), 0.25); // 固定深灰前景，白底可见
+  gap: 0.5em;
+  overflow: hidden;
+  font-size: clamp(11px, 7.4cqw, 20px);
   background-color: var(--deco-light); // 跨主题固定浅色底
-  z-index: 1;
-  @include flexCenter(column, center);
-  font-size: clamp(12px, 8cqw, 22px);
-  gap: 0.5rem;
-  // transition:
-  //   background-color 0.3s ease,
-  //   color 0.3s ease;
-  /* 漫画网点纸风格背景 */
-  background-image: radial-gradient(circle, rgba(var(--mask-rgb), 0.06) 1px, transparent 1px);
-  background-size: 12px 12px;
-  z-index: 0;
+  color: rgba(var(--mask-rgb), 0.22);
+  animation: lazy-image-error-in 0.3s ease-out both;
 
-  h2 {
-    font-size: 0.9em;
-    margin: 0;
-    color: rgba(var(--mask-rgb), 0.55); // 白底上可读，不随主题变浅
+  // 四周轻微压暗，像断电后余辉散尽的边缘
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 2.6em rgba(var(--mask-rgb), 0.05);
+  }
+
+  &__mark {
+    display: block;
+    width: 2.6em;
+    height: 2.6em;
+    overflow: visible;
+  }
+
+  &__half {
+    fill: currentColor;
+  }
+
+  // 右半块从中缝错开：一次性到位，不做循环
+  &__half--right {
+    transform-box: view-box;
+    transform-origin: 32px 32px;
+    transform: translate(1.8px, 1.2px) rotate(2deg);
+    animation: lazy-image-error-crack 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  // 裂缝：从缝隙里透出的一线余温色
+  &__seam {
+    fill: none;
+    stroke: rgba(var(--color-accent-rgb), 0.42);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  // 与 loading 文案同规格：同字距、同字重
+  &__text {
+    font-size: 0.92em;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    color: rgba(var(--mask-rgb), 0.48);
+    white-space: nowrap;
   }
 }
 
-.lazy-image-error svg {
-  width: 2em;
-  height: 2em;
+// 极小的缩略图只留图形，避免文案挤压
+@container (max-width: 64px) {
+  .lazy-image-error__text {
+    display: none;
+  }
+}
+
+@keyframes lazy-image-error-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lazy-image-error-crack {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  to {
+    transform: translate(1.8px, 1.2px) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .lazy-image-error,
+  .lazy-image-error__half--right {
+    animation: none;
+  }
 }
 
 @keyframes lazy-image-fade-in {

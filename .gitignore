@@ -44,3 +44,18 @@ src/assets/live2d_moc3/
 
 #build demo 
 dmy_dist/
+
+# TypeScript 增量编译缓存
+*.tsbuildinfo
+
+# 本地环境变量（含数据库 / JWT / SMTP 凭据）
+.env
+.env.local
+.env.*.local
+
+# 编辑器与系统杂项
+*.local
+*.swp
+*.swo
+.history/
+.eslintcache

@@ -132,3 +132,94 @@ $breakpointers: (
         }
     }
 }
+
+// Dark Glass 卡片外观（来源：B 项目 .glass.glass--dark.glass-card）
+// 只做外观复用（背景/描边/模糊/阴影/反光/hover 浮起），不干预使用方的布局、尺寸、圆角
+// 色值为 B 项目实际值，内联在混入内，不新增全局令牌；data-theme="light" 下自动切浅色覆盖
+// $hover：是否带交互浮起（上浮 + 浮起阴影 + 高光/提亮）。纯静态展示卡片传 false 即可关闭
+//   用法：@include darkGlassCard;      // 默认带 hover
+//         @include darkGlassCard(false); // 只保留玻璃外观，无 hover 变化
+@mixin darkGlassCard($hover: true) {
+    position: relative;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.28); // B: --glass-dark-md（暗色）
+    border: 1px solid rgba(255, 255, 255, 0.1); // B: .glass--dark border-color
+    backdrop-filter: blur(18px); // B: --blur-md
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3); // B: --shadow-glass（暗色）
+
+    @if $hover {
+        transition:
+            transform 360ms cubic-bezier(0.22, 0.68, 0, 1.2),
+            box-shadow 360ms cubic-bezier(0.22, 0.68, 0, 1.2),
+            background-color 360ms ease;
+    }
+
+    // B: .glass::before 顶部反光（压在内容之下，避免白色渐变削弱文字对比度）
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background-image: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.4) 0%,
+            rgba(255, 255, 255, 0) 50%
+        );
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    // B: .glass-card::after hover 时浮现的立体高光
+    @if $hover {
+        &::after {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            background-image: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0) 40%,
+                rgba(255, 255, 255, 0.08) 100%
+            );
+            opacity: 0;
+            transition: opacity 360ms ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        // B: .glass-card:hover —— 上浮 + 浮起阴影 + 玻璃面提亮
+        &:hover {
+            transform: translateY(-6px) scale(1.01);
+            background-color: rgba(255, 255, 255, 0.2); // B: --glass-white-md（暗色）
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2); // B: --shadow-float（暗色）
+
+            &::after {
+                opacity: 1;
+            }
+        }
+    }
+
+    // B: [data-theme="light"] 覆盖值
+    [data-theme="light"] & {
+        background-color: rgba(15, 23, 42, 0.06);
+        border-color: rgba(15, 23, 42, 0.14);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+        &::before {
+            background-image: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.65) 0%,
+                rgba(255, 255, 255, 0) 50%
+            );
+        }
+
+        @if $hover {
+            &:hover {
+                background-color: rgba(255, 255, 255, 0.78);
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.08);
+            }
+        }
+    }
+}

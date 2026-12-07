@@ -400,8 +400,7 @@ const
     }
   },
   onError = () => {
-    // 图片加载失败后执行的逻辑
-    console.error("图片加载失败");
+    // 失败降级由 LazyImage 内部错误态承接，无需重复输出日志
   };
 //传入需要渲染的id，与查询参数fatherId，跳转到listDetail页面
 const listDetail = (id) => {
