@@ -182,6 +182,31 @@ class Paul_Pio {
     this.modules = modules;
     this.destroy = modules.destroy;
 
+    // 拖拽结束后的那次 click 需忽略：既避免触发对话，也避免关闭态拖动头像被判定为点击展开
+    let suppressClick = false;
+
+    // 拖拽位移量（相对视口左上角基准）；开关时需要就地归零，故提到外层共享
+    const pos = { x: 0, y: 0 };
+    // 是否已把定位基准锁成 left/top=0 + transform（锁定后才是拖拽坐标系）
+    let positionLocked = false;
+
+    // 开关模型时统一回到左下角：清位置记忆 + 清掉拖拽写入的内联定位，交还 CSS 默认左下角
+    const resetPosition = () => {
+      pos.x = 0;
+      pos.y = 0;
+      // 锁定解除后，旧的 draggable 闭包（resize/ResizeObserver）不再改写位置
+      positionLocked = false;
+      pioStorage.write(PIO_POSITION_KEY, '{}');
+
+      if (!current.body) return;
+
+      current.body.style.left = '';
+      current.body.style.top = '';
+      current.body.style.right = '';
+      current.body.style.bottom = '';
+      current.body.style.transform = '';
+    };
+
     const elements = {
       home: modules.create('span', { class: 'pio-home' }),
       skin: modules.create('span', { class: 'pio-skin' }),
@@ -363,15 +388,21 @@ class Paul_Pio {
 
         const body = current.body;
         const canvas = current.canvas;
-        const pos = { x: 0, y: 0 };
-        let suppressClick = false;
 
         const applyPosition = () => {
+          if (!positionLocked) return;
           body.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
         };
 
         // 把定位基准锁到视口左上角，避免 left/right 对齐类与 pio_refresh_style 干扰拖拽坐标
         const lockOrigin = () => {
+          // 容器由 pio_sdk4 在 DOMContentLoaded 时创建，此时对齐类还是默认的 right，
+          // 而 load.js 要到 window.onload 才切到 left。刷新时构造发生在这中间，
+          // 测到的自然位置在视口右侧，会被当成初始位移锁死在右下角。
+          // 因此统一按左对齐测量，保证刷新后仍停靠左下角。
+          body.classList.remove('right');
+          body.classList.add('left');
+
           const before = body.getBoundingClientRect();
 
           body.style.left = '0px';
@@ -391,6 +422,7 @@ class Paul_Pio {
         };
 
         const origin = lockOrigin();
+        positionLocked = true;
 
         const readStoredPosition = () => {
           try {
@@ -402,6 +434,7 @@ class Paul_Pio {
         };
 
         const clampPosition = () => {
+          if (!positionLocked) return;
           const minX = -origin.offsetX;
           const minY = -origin.offsetY;
           const maxX = Math.max(minX, window.innerWidth - body.offsetWidth - origin.offsetX);
@@ -450,6 +483,10 @@ class Paul_Pio {
 
             if (moved) {
               suppressClick = true;
+              // 兜底：若浏览器未派发后续 click，下一轮清空，避免吃掉下一次正常点击
+              setTimeout(() => {
+                suppressClick = false;
+              }, 0);
               pioStorage.write(PIO_POSITION_KEY, JSON.stringify(pos));
             }
           };
@@ -487,6 +524,9 @@ class Paul_Pio {
     this.init = onlyText => {
       if (prop.hidden && modules.isMobile()) return;
 
+      // 每次展开都回到左下角，不沿用上次拖拽位置
+      resetPosition();
+
       if (!onlyText) {
         action.welcome();
         that.model = loadlive2d('pio', models[0], model => {
@@ -511,17 +551,26 @@ class Paul_Pio {
 
     // 隐藏状态
     this.initHidden = () => {
+      // 关闭时无论模型在哪，一律回到左下角
+      resetPosition();
       current.body.classList.add('hidden');
       dialog.classList.remove('active');
 
       elements.show.onclick = () => {
+        // 关闭态拖动头像松手会派发 click，此时只记位置不展开模型
+        if (suppressClick) {
+          suppressClick = false;
+          return;
+        }
+
         current.body.classList.remove('hidden');
         pioStorage.write(PIO_STORAGE_KEY, 1);
         that.init();
       };
     };
 
-    String(pioStorage.read(PIO_STORAGE_KEY)) === '0' ? this.initHidden() : this.init();
+    // 首次访问默认关闭（停在左下角头像态）；仅当用户上次主动展开过（存储为 1）才加载模型
+    String(pioStorage.read(PIO_STORAGE_KEY)) === '1' ? this.init() : this.initHidden();
   }
 }
 

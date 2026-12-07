@@ -89,6 +89,12 @@
   opacity: 1;
 }
 
+/* 关闭（hidden）状态下容器只剩头像，hover 头像会命中 .pio-container:hover，
+   导致操作按钮重新出现；此处彻底屏蔽 */
+.pio-container.hidden .pio-action {
+  display: none;
+}
+
 .pio-action span {
   color: #fff;
   width: 1.3em;
