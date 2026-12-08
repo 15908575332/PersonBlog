@@ -95,14 +95,76 @@ $breakpointers: (
 }
 
 // 统一分页组件样式
+// 动效与符号参照项目 scrollable-pagination-neon-theme：
+// 翻页用单尖角 ‹ ›、跳首/末页用双尖角 « »、hover 只发光不放大、首末页常显并按边界禁用、当前页渐变发光块与落位动画
 @mixin pagination-styles {
     @include flexCenter(row, center);
+    margin-top: 1.5rem;
     padding-bottom: 1rem;
 
     .pagination-container {
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        row-gap: 0.6rem;
+    }
+
+    // 页码按钮行（原 .pagination-container 的横排布局）
+    .pagination-list {
+        display: flex;
         column-gap: 0.5rem;
         align-items: center;
+    }
+
+    // 底部进度指示：横线轨道 + 已读填充 + 当前位置圆点
+    .pagination-progress {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-width: 6rem;
+        padding: 0.25rem 0;
+    }
+
+    .progress-bar {
+        position: relative;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background-color: rgba(var(--color-accent-rgb), 0.12);
+
+        // 已读进度填充，宽度跟随当前页
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--pagination-progress, 0%);
+            border-radius: inherit;
+            background-image: linear-gradient(90deg,
+                    rgba(var(--color-accent-rgb), 0.25),
+                    rgba(var(--color-accent-rgb), 0.85));
+            box-shadow: 0 0 0.5rem rgba(var(--color-accent-rgb), 0.35);
+            transition: width 0.45s var(--transition-timing);
+        }
+    }
+
+    // 圆点：落在进度末端，随翻页平滑滑动，不参与点击
+    .progress-point {
+        position: absolute;
+        top: 50%;
+        left: var(--pagination-progress, 0%);
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+        background-color: var(--color-accent);
+        box-shadow:
+            0 0 0.5rem rgba(var(--color-accent-rgb), 0.85),
+            0 0 0 2px rgba(var(--color-accent-rgb), 0.12);
+        transform: translate(-50%, -50%);
+        transition: left 0.45s var(--transition-timing);
+        pointer-events: none;
+        z-index: 1;
     }
 
     .paginate-buttons,
@@ -110,38 +172,157 @@ $breakpointers: (
     .next-btn,
     .first-page-button,
     .last-page-button {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         width: 2rem;
-        height: 2rem;
+        height: 1.5rem;
+        margin: 0;
         font-size: 0.875rem;
         font-family: var(--app-font-family);
         font-weight: 400;
-        margin: 0;
-        border-radius: 0.5rem;
+        line-height: 1;
+        border-radius: 0.4rem;
         cursor: pointer;
+        user-select: none;
         background-color: transparent;
         color: var(--text-color);
         border: 1px solid var(--border-default);
-        @include theme-transition();
+        text-shadow: 0 0 0.4rem rgba(var(--color-accent-rgb), 0);
+        transition:
+            background-color var(--transition-duration) var(--transition-timing),
+            color var(--transition-duration) var(--transition-timing),
+            border-color var(--transition-duration) var(--transition-timing),
+            box-shadow 0.3s ease,
+            text-shadow 0.3s ease,
+            transform 0.3s ease;
 
         &:hover {
-            color: var(--primary-color, var(--text-on-dark));
+            color: var(--color-accent);
+            border-color: rgba(var(--color-accent-rgb), 0.55);
+            background-color: rgba(var(--color-accent-rgb), 0.12);
+            box-shadow: 0 0 0.75rem rgba(var(--color-accent-rgb), 0.35);
+            text-shadow: 0 0 0.45rem rgba(var(--color-accent-rgb), 0.7);
+        }
+
+        &:active {
+            transform: translateY(0) scale(0.96);
+        }
+
+        // 边界禁用态（首页/末页）：整框保持可见，只弱化前景色与字号重力，不整体透明
+        &:disabled,
+        &.paginate-button-disabled {
+            cursor: not-allowed;
+            opacity: 1;
+            color: var(--text-sec-color);
             border-color: var(--border-default);
-            background-color: rgba(var(--highlight-rgb), 0.12);
+            background-color: transparent;
+            box-shadow: none;
+            text-shadow: none;
+            transform: none;
+
+            &:hover {
+                color: var(--text-sec-color);
+                border-color: var(--border-default);
+                background-color: transparent;
+                box-shadow: none;
+                text-shadow: none;
+                transform: none;
+            }
         }
     }
 
-    .active-page {
-        background-color: var(--color-accent);
-        border: 1px solid var(--color-accent);
-        color: var(--text-on-dark);
-        font-weight: 500;
-        @include theme-transition();
+    // 上一页/下一页：单尖角，符号略大更接近图标观感
+    .back-btn,
+    .next-btn {
+        font-size: 1.05rem;
+        padding-bottom: 0.1rem;
+    }
+
+    // 首页/末页：双尖角，宽度自适应，常显，hover 只发光不放大
+    .first-page-button,
+    .last-page-button {
+        width: auto;
+        min-width: 2rem;
+        padding: 0 0.5rem;
+        white-space: nowrap;
+        font-size: 1.05rem;
+        letter-spacing: -0.05rem;
+        transition:
+            color var(--transition-duration) var(--transition-timing),
+            border-color var(--transition-duration) var(--transition-timing),
+            box-shadow 0.3s ease,
+            text-shadow 0.3s ease;
 
         &:hover {
-            color: var(--text-on-dark);
-            background-color: var(--color-accent);
-            border-color: var(--color-accent);
+            background-color: transparent;
         }
+
+        &:active {
+            transform: none;
+        }
+    }
+
+    // 当前页：渐变底 + 发光描边 + 落位动画（对应参考项目 .active span 与 switchPage 的过渡）
+    .active-page {
+        color: var(--color-accent);
+        font-weight: 700;
+        border: 1px solid rgba(var(--color-accent-rgb), 0.45);
+        background-image: linear-gradient(45deg, rgba(var(--color-accent-rgb), 0.22), transparent 70%);
+        text-shadow: 0 0 0.45rem rgba(var(--color-accent-rgb), 0.65);
+        animation:
+            pagination-active-land 0.35s cubic-bezier(0.22, 0.68, 0, 1.2) both,
+            pagination-neon-breathe 2.6s ease-in-out 0.35s infinite;
+
+        &:hover {
+            color: var(--color-accent);
+            border-color: rgba(var(--color-accent-rgb), 0.55);
+            background-color: transparent;
+            background-image: linear-gradient(45deg, rgba(var(--color-accent-rgb), 0.28), transparent 70%);
+            transform: none;
+        }
+    }
+
+    // 省略号断点：不可交互，不参与 hover 动效
+    .breakpoint-buttons {
+        cursor: default;
+        border-color: transparent;
+        background-color: transparent;
+
+        &:hover {
+            color: var(--text-color);
+            border-color: transparent;
+            background-color: transparent;
+            box-shadow: none;
+            text-shadow: none;
+            transform: none;
+        }
+    }
+}
+
+// 当前页落位：由缩小淡入到原尺寸，模拟参考项目页码切换的过渡落位
+@keyframes pagination-active-land {
+    from {
+        opacity: 0.35;
+        transform: scale(0.82);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+// 当前页霓虹呼吸光晕
+@keyframes pagination-neon-breathe {
+    0%,
+    100% {
+        box-shadow: 0 0 0.4rem rgba(var(--color-accent-rgb), 0.2);
+    }
+
+    50% {
+        box-shadow: 0 0 0.95rem rgba(var(--color-accent-rgb), 0.45);
     }
 }
 

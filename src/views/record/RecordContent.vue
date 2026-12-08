@@ -80,18 +80,9 @@
         </div>
         <!-- 分页 -->
         <div class="paginate">
-          <vue-awesome-paginate v-if="searchPagination.total > 0" :total-items="searchPagination.total"
-            v-model="searchPagination.pageNum" :items-per-page="searchPagination.pageSize" :max-pages-shown="5"
-            back-button-class="back-btn" next-button-class="next-btn" :show-ending-buttons="true"
-            :show-breakpoint-buttons="true" @click="onClickHandler">
-            <template #prev-button>
-              <span>«</span>
-            </template>
-
-            <template #next-button>
-              <span>»</span>
-            </template>
-          </vue-awesome-paginate>
+          <Pagination v-if="searchPagination.total > 0" v-model="searchPagination.pageNum"
+            :total-items="searchPagination.total" :items-per-page="searchPagination.pageSize" :max-pages-shown="5"
+            :show-ending-buttons="true" :show-breakpoint-buttons="true" @click="onClickHandler" />
         </div>
       </div>
     </div>
@@ -216,17 +207,9 @@
         </section>
         <!-- 分页 -->
         <div class="paginate">
-          <vue-awesome-paginate v-if="totalItems > 0" :total-items="totalItems" v-model="currentPage"
-            :items-per-page="pageSize" :max-pages-shown="5" back-button-class="back-btn" next-button-class="next-btn"
-            :show-breakpoint-buttons="true" @click="onClickHandler">
-            <template #prev-button>
-              <span>«</span>
-            </template>
-
-            <template #next-button>
-              <span>»</span>
-            </template>
-          </vue-awesome-paginate>
+          <Pagination v-if="totalItems > 0" v-model="currentPage" :total-items="totalItems"
+            :items-per-page="pageSize" :max-pages-shown="5" :show-ending-buttons="true"
+            :show-breakpoint-buttons="true" @click="onClickHandler" />
         </div>
       </div>
     </div>
@@ -235,6 +218,7 @@
 
 <script setup>
 import Navigation from "@/components/layout/NavigationMenu.vue";
+import Pagination from "@/components/base/Pagination.vue";
 import { useRouter } from "vue-router"; //引入路由相关的api
 const route = useRouter(); // 实例化路由
 import { useMainStore } from "@/stores/maincontent";
@@ -1092,6 +1076,7 @@ onMounted(() => {
           }
 
           @keyframes specific-edge-glow-light {
+
             0%,
             100% {
               box-shadow:
@@ -1131,6 +1116,7 @@ onMounted(() => {
           }
 
           @keyframes specific-float {
+
             0%,
             100% {
               transform: translateY(0);

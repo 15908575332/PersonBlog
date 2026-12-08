@@ -26,9 +26,6 @@ import vPreviewImage from "v-preview-image";
 import Carousel3d from "vue3-carousel-3d";
 import "vue3-carousel-3d/dist/index.css";
 import Antd from "ant-design-vue";
-// 分页
-import VueAwesomePaginate from "vue-awesome-paginate";
-import "vue-awesome-paginate/dist/style.css";
 // 代码高亮
 import "highlight.js/styles/paraiso-light.min.css";
 import hljs from "highlight.js/lib/core";
@@ -59,7 +56,6 @@ const app = createApp(App)
   .use(router)
   .use(Antd)
   .use(Carousel3d)
-  .use(VueAwesomePaginate)
   .use(hljsVuePlugin)
   .use(vPreviewImage);
 

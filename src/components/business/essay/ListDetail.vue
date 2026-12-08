@@ -388,17 +388,9 @@
                     </div>
                     <!-- 分页 -->
                     <div class="paginate" v-if="totals">
-                        <vue-awesome-paginate :total-items="totals" v-model="currentPage" :items-per-page="pageSize"
-                            :max-pages-shown="5" back-button-class="back-btn" next-button-class="next-btn"
-                            :show-ending-buttons="true" :show-breakpoint-buttons="true" @click="onClickHandler">
-                            <template #prev-button>
-                                <span>«</span>
-                            </template>
-
-                            <template #next-button>
-                                <span>&gt;</span>
-                            </template>
-                        </vue-awesome-paginate>
+                        <Pagination v-model="currentPage" :total-items="totals" :items-per-page="pageSize"
+                            :max-pages-shown="5" :show-ending-buttons="true" :show-breakpoint-buttons="true"
+                            @click="onClickHandler" />
                     </div>
                 </div>
             </div>
@@ -591,6 +583,7 @@ import { useAuthStore } from "@/stores/auth";
 import utils from "@/utils/getAssetsFile";
 import { notify } from '@/composables/useNotify';
 import ModalBox from "@/components/base/ModalBox.vue";
+import Pagination from "@/components/base/Pagination.vue";
 import "highlight.js/lib/common";
 import "highlight.js/styles/stackoverflow-light.css";
 import { splitParagraphs } from "@/utils/splitParagraphs"; //引入段落处理函数
