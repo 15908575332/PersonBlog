@@ -44,6 +44,10 @@ const handleClick = (item) => {
 </script>
 
 <style scoped lang="scss">
+// 顶部安全偏移：导航栏 .nav-wrapper 为 fixed、top 20px、高约 46px，
+// 底边约 66px；通知层统一落在导航栏下沿之外，避免遮挡导航（尤其首页欢迎卡片）
+$notify-top-offset: 5rem;
+
 .notify-host {
     position: fixed;
     inset: 0;
@@ -63,20 +67,20 @@ const handleClick = (item) => {
 }
 
 .notify-layer--topCenter {
-    top: 3rem;
+    top: $notify-top-offset;
     left: 50%;
     transform: translateX(-50%);
     align-items: center;
 }
 
 .notify-layer--topLeft {
-    top: 3rem;
+    top: $notify-top-offset;
     left: 1.5rem;
     align-items: flex-start;
 }
 
 .notify-layer--topRight {
-    top: 3rem;
+    top: $notify-top-offset;
     right: 1.5rem;
     align-items: flex-end;
 }

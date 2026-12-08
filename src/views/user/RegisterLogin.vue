@@ -338,14 +338,16 @@ const resetCaptchaState = () => {
     captchaTicket.value = { captchaId: '', captchaCode: '' };
 };
 
-// 跳转首页：先展示提示，跳转完成后销毁，避免首页残留
+// 跳转首页：先清掉登录页残留提示，再重置首页欢迎卡片与天气卡片标记，使其在重新登录后正常弹出
 const goHome = async () => {
+    notify.destroy();
+    localStorage.removeItem('hasShownNotification');
+    localStorage.removeItem('hasShownWeatherCard');
     const hideLoading = notify.loading('登录成功，正在前往首页...', 0);
     try {
         await route.replace('/home');
     } finally {
         hideLoading();
-        notify.destroy();
     }
 };
 

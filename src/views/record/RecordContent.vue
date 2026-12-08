@@ -1207,7 +1207,6 @@ onMounted(() => {
               align-items: center;
               font-size: 0.65rem;
               font-weight: 400;
-              margin-bottom: 0.35rem;
               color: var(--text-sec-color);
               border-radius: 0.2rem;
               width: fit-content;

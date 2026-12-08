@@ -12,8 +12,8 @@
             </div>
 
             <div class="captcha-input">
-                <input type="text" v-model.trim="inputCode" placeholder="请输入验证码" maxlength="4"
-                    autocomplete="off" @keyup.enter="submitCaptcha" />
+                <input type="text" v-model.trim="inputCode" placeholder="请输入验证码" maxlength="4" autocomplete="off"
+                    @keyup.enter="submitCaptcha" />
                 <button @click="submitCaptcha" class="confirm-btn" :disabled="loading">验证</button>
             </div>
         </div>
@@ -159,6 +159,7 @@ onMounted(refreshCaptcha);
         outline: 1px solid var(--border-strong);
         height: 100%;
         font-family: inherit;
+        font-size: 0.9rem;
     }
 
     .confirm-btn {

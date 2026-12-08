@@ -137,7 +137,7 @@
           </div>
         </div>
       </transition>
-      <div class="weather_info" v-if="!hasShownNotification">
+      <div class="weather_info" v-if="showWeatherCard">
         <WeatherCard></WeatherCard>
       </div>
     </div>
@@ -327,7 +327,13 @@ const isOutInside = (event) => {
   }
 };
 
-/** ------------------------ 全局通知卡片 ------------------------ */
+/** ------------------------ 欢迎卡片 ------------------------ */
+// 仅欢迎卡片使用该标记，天气卡片已与它解耦（常驻显示）
+// 天气卡片：仅登录跳转首页时显示一次，刷新与站内切页不再出现
+// （登录页 goHome 会清掉该标记，与欢迎卡片各自独立控制）
+const showWeatherCard = ref(!localStorage.getItem('hasShownWeatherCard'));
+if (showWeatherCard.value) localStorage.setItem('hasShownWeatherCard', 'true');
+// 仅欢迎卡片使用该标记，天气卡片已与它解耦
 const hasShownNotification = ref(localStorage.getItem('hasShownNotification'));
 const notificationFun = (() => {
   if (!hasShownNotification.value) {
@@ -335,7 +341,7 @@ const notificationFun = (() => {
       message: '欢迎访问本站',
       description: 'Go and discover more exciting things.',
       placement: 'topLeft',
-      duration: 7,
+      duration: 8,
       icon: '👋',
       onClick: () => {
         window.open('https://www.baidu.com', '_blank');
